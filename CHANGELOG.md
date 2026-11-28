@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.0](https://github.com/wera-jobs/wera-admin/compare/wera-admin-v0.5.1...wera-admin-v0.6.0) (2026-11-28)
+
+
+### Features
+
+* Autofill quality page ([0599ab9](https://github.com/wera-jobs/wera-admin/commit/0599ab9a58bfb8685eb5ce154364054e8ee3edc8))
+* the extension's nightly live test on Autofill quality ([444cf69](https://github.com/wera-jobs/wera-admin/commit/444cf6928d4b96920e3cd10ef6d89426c5dca666))
+
 ## [0.5.1](https://github.com/wera-jobs/wera-admin/compare/wera-admin-v0.5.0...wera-admin-v0.5.1) (2026-11-22)
 
 
