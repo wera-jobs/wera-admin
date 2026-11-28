@@ -4,7 +4,7 @@
 // extension reports purposes only, never values.
 import { useState } from 'react';
 import clsx from 'clsx';
-import { useAutofillQuality, type QualityRow } from '../api/admin';
+import { useAutofillQuality, useLiveTests, type QualityRow } from '../api/admin';
 import { errorMessage } from '../api/client';
 import { Card, PageHeader, Th } from '../components/Page';
 import { EmptyState, ErrorState, Skeleton } from '../components/States';
@@ -34,6 +34,48 @@ function Rows({ rows, first }: { rows: QualityRow[]; first: string }) {
   );
 }
 
+/** The nightly live test: each system's score (required fields filled) for the last two weeks, newest first. */
+function LiveTests() {
+  const q = useLiveTests();
+  if (q.isError) return <ErrorState message={errorMessage(q.error)} onRetry={() => void q.refetch()} />;
+  if (q.isLoading) return <Skeleton className="h-32 w-full" />;
+  const results = q.data?.results ?? [];
+  if (!results.length) return <p className="text-xs text-faint">No nights yet. The live test runs at 04:15 on the server (deploy/live-test).</p>;
+  const nights = [...new Set(results.map((r) => r.ran_on))];
+  const systems = [...new Set(results.map((r) => r.system))].sort();
+  const at = (sys: string, night: string) => results.find((r) => r.system === sys && r.ran_on === night);
+  return (
+    <div className="space-y-3">
+      {q.data!.drops.map((d) => (
+        <p key={d.system} role="alert" className="rounded-md border border-bad/40 bg-bad/10 px-3 py-2 text-xs text-bad">
+          {d.system} dropped to {d.latest} from an average of {d.before} over the nights before.
+        </p>
+      ))}
+      <div className="overflow-x-auto">
+        <table className="w-full text-xs">
+          <thead className="border-b border-border"><tr><Th>System</Th>{nights.map((n) => <Th key={n} className="text-right">{n.slice(5)}</Th>)}</tr></thead>
+          <tbody className="font-mono">
+            {systems.map((sys) => (
+              <tr key={sys} className="border-b border-border/50">
+                <td className="py-2 pr-3 font-sans text-text">{sys}</td>
+                {nights.map((n) => {
+                  const r = at(sys, n);
+                  return (
+                    <td key={n} className={clsx('py-2 pr-3 text-right', r ? tone(r.score / 100, r.required) : 'text-faint')}
+                      title={r ? `${r.postings} postings, ${r.failed} failed, ${r.required_filled} of ${r.required} required fields filled` : undefined}>
+                      {r ? r.score : '—'}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
 export default function QualityPage() {
   const [days, setDays] = useState(30);
   const q = useAutofillQuality(days);
@@ -49,6 +91,9 @@ export default function QualityPage() {
             {[7, 30, 90].map((d) => <option key={d} value={d}>Last {d} days</option>)}
           </select>
         )} />
+      <Card title="Nightly live test">
+        <LiveTests />
+      </Card>
       {q.isError ? <ErrorState message={errorMessage(q.error)} onRetry={() => void q.refetch()} />
         : q.isLoading ? <Skeleton className="h-64 w-full" />
         : !rows.length ? <EmptyState title="No reports yet" hint="They arrive as people move autofilled pages on or submit them, from extension 0.22." />

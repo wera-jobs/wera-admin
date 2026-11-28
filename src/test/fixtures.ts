@@ -72,6 +72,10 @@ export function stubApi(overrides: Record<string, Handler> = {}) {
     'GET /api/admin/reports': () => ({ reports: [report()] }),
     'GET /api/admin/reports/4': () => report({ details: '{"fields":[{"label":"Phone","status":"skipped"}]}' }),
     'GET /api/admin/email': () => ({ config: { enabled: false }, templates: ['verify', 'digest'], outbox: [] }),
+    'GET /api/admin/live-tests': () => ({ days: 14, results: [
+      { ran_on: '2026-11-28', system: 'Lever', postings: 2, failed: 1, fields: 40, filled: 30, required: 12, required_filled: 8, score: 66.7 },
+      { ran_on: '2026-11-27', system: 'Lever', postings: 2, failed: 0, fields: 40, filled: 36, required: 12, required_filled: 11, score: 91.7 },
+    ], drops: [{ system: 'Lever', latest: 66.7, before: 91.7 }] }),
     'GET /api/admin/autofill-quality': () => ({ days: 30, rows: [
       { system: 'Workday', purpose: 'phone', fields: 10, filled: 10, changed: 4, accuracy: 0.6, coverage: 1 },
       { system: 'Workday', purpose: '', fields: 40, filled: 30, changed: 4, accuracy: 0.8667, coverage: 0.75 },
