@@ -56,3 +56,18 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: docker build --build-arg APP_COMMIT="${GITHUB_SHA}" -t wera-admin:ci .
+
+  # The Android app builds (unsigned) on every change, so a broken project
+  # is found before a release.
+  android:
+    name: Android app
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v6
+      - working-directory: android
+        run: ./gradlew assembleRelease --no-daemon

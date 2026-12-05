@@ -32,22 +32,24 @@ export default function UsagePage() {
             <Card title="Tokens per day">{usage.isLoading ? <Skeleton className="h-56 w-full" /> : <TokensChart data={perDay} />}</Card>
           </div>
           <Card title="Spend by user this month">
-            <table className="w-full text-xs">
-              <thead className="border-b border-border"><tr><Th>User</Th><Th className="text-right">Spent</Th><Th className="text-right">Budget</Th><Th className="text-right">Used</Th></tr></thead>
-              <tbody className="font-mono">
-                {users.map((u) => {
-                  const used = u.monthly_budget_usd > 0 ? (u.month_spend_usd / u.monthly_budget_usd) * 100 : 0;
-                  return (
-                    <tr key={u.id} className="border-b border-border/50">
-                      <td className="py-2 pr-3 font-sans text-text">{u.name || u.email}</td>
-                      <td className="py-2 pr-3 text-right text-text">{money(u.month_spend_usd)}</td>
-                      <td className="py-2 pr-3 text-right text-muted">{money(u.monthly_budget_usd)}</td>
-                      <td className={used >= 100 ? 'py-2 pr-3 text-right text-bad' : 'py-2 pr-3 text-right text-muted'}>{pct(used, 0)}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-max text-xs">
+                <thead className="border-b border-border"><tr><Th>User</Th><Th className="text-right">Spent</Th><Th className="text-right">Budget</Th><Th className="text-right">Used</Th></tr></thead>
+                <tbody className="font-mono">
+                  {users.map((u) => {
+                    const used = u.monthly_budget_usd > 0 ? (u.month_spend_usd / u.monthly_budget_usd) * 100 : 0;
+                    return (
+                      <tr key={u.id} className="border-b border-border/50">
+                        <td className="py-2 pr-3 font-sans text-text">{u.name || u.email}</td>
+                        <td className="py-2 pr-3 text-right text-text">{money(u.month_spend_usd)}</td>
+                        <td className="py-2 pr-3 text-right text-muted">{money(u.monthly_budget_usd)}</td>
+                        <td className={used >= 100 ? 'py-2 pr-3 text-right text-bad' : 'py-2 pr-3 text-right text-muted'}>{pct(used, 0)}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </Card>
         </>
       )}

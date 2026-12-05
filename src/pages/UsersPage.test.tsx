@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { me, stubApi, user } from '../test/fixtures';
 import { jsonResponse, renderAdmin, jsonBody } from '../test/render';
 
@@ -87,5 +87,20 @@ describe('UsersPage', () => {
     await userEvent.type(within(dialog).getByLabelText('Name'), 'x');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save changes' }));
     expect(await screen.findByText('the name is too long')).toBeInTheDocument();
+  });
+});
+
+describe('UsersPage on a phone', () => {
+  it('shows each user as a stacked row with the key facts', async () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: true, media: q, addEventListener: () => {}, removeEventListener: () => {} }));
+    try {
+      stubApi();
+      renderAdmin('/users');
+      const list = await screen.findByRole('list', { name: 'Users' });
+      expect(list).toHaveTextContent('Profile ready · 420 matches · 3 applied');
+      expect(screen.queryByRole('table')).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

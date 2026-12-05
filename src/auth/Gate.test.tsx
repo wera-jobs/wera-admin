@@ -1,7 +1,7 @@
 import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { me, stubApi } from '../test/fixtures';
+import { me, overview, stubApi } from '../test/fixtures';
 import { jsonResponse, renderAdmin, jsonBody } from '../test/render';
 
 describe('Gate', () => {
@@ -93,5 +93,55 @@ describe('Gate', () => {
     expired = true;
     await client.invalidateQueries({ queryKey: ['users'] });
     await waitFor(() => expect(screen.getByRole('button', { name: 'Sign in' })).toBeInTheDocument());
+  });
+});
+
+describe('Gate authenticator step', () => {
+  it('sets up an authenticator for an admin without one, then opens the console', async () => {
+    let status = { required: true, enrolled: false, verified: false };
+    let sentCode = '';
+    stubApi({
+      'GET /api/admin/mfa': () => status,
+      'GET /api/admin/overview': () => (status.verified ? overview() : jsonResponse(403, { error: 'Set up an authenticator app', mfa: 'enroll' })),
+      'POST /api/admin/mfa/setup': () => ({ secret: 'JBSWY3DPEHPK3PXP', uri: 'otpauth://totp/Wera%20Admin:jesse@example.com?secret=JBSWY3DPEHPK3PXP' }),
+      'POST /api/admin/mfa/enable': (init) => {
+        sentCode = String(jsonBody(init).code);
+        status = { required: true, enrolled: true, verified: true };
+        return { verified: true };
+      },
+    });
+    renderAdmin();
+    await userEvent.click(await screen.findByRole('button', { name: 'Set up an authenticator' }));
+    expect(await screen.findByAltText('QR code for your authenticator app')).toBeInTheDocument();
+    expect(screen.getByText('JBSWY3DPEHPK3PXP')).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Code'), '123 456');
+    await userEvent.click(screen.getByRole('button', { name: 'Turn on and continue' }));
+    expect(await screen.findByText('Nothing right now.')).toBeInTheDocument();
+    expect(sentCode).toBe('123456');
+  });
+
+  it('asks for a code again, and shows a wrong one', async () => {
+    let verified = false;
+    stubApi({
+      'GET /api/admin/mfa': () => ({ required: true, enrolled: true, verified }),
+      'POST /api/admin/mfa/verify': (init) => {
+        if (jsonBody(init).code !== '654321') return jsonResponse(400, { error: 'that code is not right; codes change every 30 seconds' });
+        verified = true;
+        return { verified: true };
+      },
+    });
+    renderAdmin();
+    await userEvent.type(await screen.findByLabelText('Code'), '000000');
+    await userEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('that code is not right');
+    await userEvent.type(screen.getByLabelText('Code'), '654321');
+    await userEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(await screen.findByText('Nothing right now.')).toBeInTheDocument();
+  });
+
+  it('needs no code from a server without admin codes', async () => {
+    stubApi({ 'GET /api/admin/mfa': () => jsonResponse(404, { error: 'not found' }) });
+    renderAdmin();
+    expect(await screen.findByText('Nothing right now.')).toBeInTheDocument();
   });
 });

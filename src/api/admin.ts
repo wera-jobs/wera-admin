@@ -1,6 +1,7 @@
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from './client';
 import type {
+  AdminAlert, PushInfo, PushLevel,
   AdminUser, AuditEntry, Company, ContentItem, ProblemReport, ContentKind, ContentStatus, EmailOverview, OverviewResponse, Run, Traffic, Usage, UserChange,
 } from './types';
 
@@ -251,4 +252,34 @@ export function useLiveTests() {
     queryKey: ['live-tests'],
     queryFn: () => api<{ days: number; results: LiveTestResult[]; drops: { system: string; latest: number; before: number }[] }>('/api/admin/live-tests?days=14'),
   });
+}
+
+// Alerts (wera-admin#82, #87).
+export function useAlerts() {
+  return useQuery({ queryKey: ['alerts'], queryFn: () => api<{ open: AdminAlert[]; recent: AdminAlert[] }>('/api/admin/alerts'), ...LIVE });
+}
+
+export function usePush() {
+  return useQuery({ queryKey: ['push'], queryFn: () => api<PushInfo>('/api/admin/push') });
+}
+
+export function usePushSubscribe() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (s: { subscription: PushSubscriptionJSON; levels: PushLevel[]; device: string }) =>
+      api<void>('/api/admin/push/subscribe', { method: 'POST', body: JSON.stringify({ ...s.subscription, levels: s.levels, device: s.device }) }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['push'] }),
+  });
+}
+
+export function usePushUnsubscribe() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (endpoint: string) => api<void>('/api/admin/push/subscribe', { method: 'DELETE', body: JSON.stringify({ endpoint }) }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['push'] }),
+  });
+}
+
+export function usePushTest() {
+  return useMutation({ mutationFn: () => api<{ sent: number }>('/api/admin/push/test', { method: 'POST' }) });
 }

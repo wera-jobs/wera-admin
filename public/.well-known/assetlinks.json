@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.werajobs.admin",
+      "sha256_cert_fingerprints": ["5B:90:99:60:F2:4B:27:F3:69:78:4E:E3:D9:1A:75:4D:F6:B1:44:77:E3:1D:D1:57:9F:54:A4:BF:91:FF:B7:CB"]
+    }
+  }
+]

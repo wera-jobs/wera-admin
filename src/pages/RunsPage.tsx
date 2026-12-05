@@ -9,9 +9,11 @@ import { RunNowButton } from '../components/RunNowButton';
 import { RunStatus } from '../components/RunStatus';
 import { EmptyState, ErrorState, Skeleton } from '../components/States';
 import { money, relTime, runDuration } from '../lib/format';
+import { usePhone } from '../lib/usePhone';
 
 /** Pipeline runs: what each fetched, scored and cost, and why one failed. */
 export default function RunsPage() {
+  const phone = usePhone();
   const runs = useRuns(50);
   const [open, setOpen] = useState<number | null>(null);
   const list = runs.data?.runs ?? [];
@@ -30,6 +32,23 @@ export default function RunsPage() {
         <>
           <Card title="New jobs per run"><NewJobsChart data={perRun} /></Card>
           <Card>
+            {phone ? (
+            <ul className="divide-y divide-border/60" aria-label="Runs">
+              {list.map((r) => (
+                <li key={r.id} className="py-2.5">
+                  <span className="flex items-center gap-2 text-sm">
+                    <RunStatus status={r.status} />
+                    <span className="text-muted" title={r.started_at}>{relTime(r.started_at)}</span>
+                    <span className="ml-auto font-mono text-xs text-muted">{money(r.cost_usd)}</span>
+                  </span>
+                  <span className="mt-0.5 block font-mono text-[11px] text-muted">
+                    {runDuration(r.started_at, r.finished_at)} · {r.jobs_new.toLocaleString()} new · {r.jobs_scored.toLocaleString()} scored · {r.companies_failed} companies failed
+                  </span>
+                  {r.error && <span className="mt-1 block font-mono text-[11px] whitespace-pre-wrap text-bad">{r.error}</span>}
+                </li>
+              ))}
+            </ul>
+            ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[760px] text-xs">
                 <thead className="border-b border-border">
@@ -58,6 +77,7 @@ export default function RunsPage() {
                 </tbody>
               </table>
             </div>
+            )}
           </Card>
         </>
       )}
