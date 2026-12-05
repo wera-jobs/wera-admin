@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Search } from 'lucide-react';
 import clsx from 'clsx';
-import { useCompanies } from '../api/admin';
+import { useCompanies, useWantedCompanies } from '../api/admin';
+import type { WantedCompany } from '../api/types';
 import { errorMessage } from '../api/client';
 import { Badge } from '../components/Badge';
 import { Card, PageHeader, Th } from '../components/Page';
@@ -94,6 +95,32 @@ export default function CompaniesPage() {
           </div>
         </Card>
       )}
+      <Wanted />
     </div>
+  );
+}
+
+/** Companies users added jobs from with no job board found yet. Wera
+ * looks for each weekly; a person can add the board to companies.yaml. */
+function Wanted() {
+  const wanted = useWantedCompanies();
+  const list: WantedCompany[] = wanted.data?.companies ?? [];
+  if (wanted.isLoading || list.length === 0) return null;
+  return (
+    <section aria-label="Companies without a job board" className="space-y-2">
+      <PageHeader title={`Waiting for a job board (${list.length})`} hint="Users added jobs from these companies, and Wera found no Greenhouse, Lever, Ashby, Workable or SmartRecruiters board listing those jobs. It looks again weekly. To track one now, add its board to config/companies.yaml." />
+      <Card>
+        <ul className="divide-y divide-border/60">
+          {list.map((c) => (
+            <li key={c.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 py-2.5 text-xs">
+              <span className="text-sm font-medium text-text">{c.name}</span>
+              <span className="text-muted">{c.jobs} {c.jobs === 1 ? 'job' : 'jobs'} added{c.title ? `, latest "${c.title}"` : ''}</span>
+              <span className="text-faint">asked {relTime(c.wanted_at)} · looked {c.checked_at ? relTime(c.checked_at) : 'not yet'}</span>
+              {c.url && <a href={c.url} target="_blank" rel="noreferrer" className="ml-auto truncate text-accent hover:underline">job page</a>}
+            </li>
+          ))}
+        </ul>
+      </Card>
+    </section>
   );
 }
