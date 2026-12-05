@@ -25,6 +25,26 @@ describe('OverviewPage', () => {
     expect(screen.getByText('AI spend is at 95% of the $100.00 monthly cap')).toBeInTheDocument();
   });
 
+  it("lists the server's alerts, most serious first, with what and since when", async () => {
+    stubApi({
+      'GET /api/admin/overview': () => ({
+        ...overview({ reports_open: 3 }),
+        alerts: [
+          { id: 1, key: 'public-down', level: 'urgent', title: 'The public site is unreachable', detail: 'The tunnel may be down.', link: '', opened_at: '2026-12-04T10:00:00Z', seen_at: '2026-12-04T10:05:00Z', resolved_at: null },
+          { id: 2, key: 'livetest-failed:Ashby', level: 'normal', title: 'Live test: 7 of 8 Ashby postings failed', detail: '', link: '/quality', opened_at: '2026-12-04T09:00:00Z', seen_at: '2026-12-04T10:05:00Z', resolved_at: null },
+          { id: 3, key: 'report:9', level: 'normal', title: 'New problem report #9', detail: '', link: '/reports', opened_at: '2026-12-04T09:00:00Z', seen_at: '2026-12-04T10:05:00Z', resolved_at: null },
+        ],
+      }),
+    });
+    renderAdmin();
+    expect(await screen.findByText('The public site is unreachable')).toBeInTheDocument();
+    expect(screen.getByText('The tunnel may be down.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Urgent')).toBeInTheDocument();
+    expect(screen.getByText('Live test: 7 of 8 Ashby postings failed').closest('a')).toHaveAttribute('href', '/quality');
+    expect(screen.getByText('2 older problem reports to read')).toBeInTheDocument();
+    expect(screen.queryByText('Nothing right now.')).toBeNull();
+  });
+
   it('starts a run, and says when one is already going', async () => {
     let started = 0;
     stubApi({
