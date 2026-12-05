@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
-import { AlertOctagon, AlertTriangle, ArrowRight, CheckCircle2, Info } from 'lucide-react';
+import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { useOverview } from '../api/admin';
 import { errorMessage } from '../api/client';
+import { AlertLevelIcon } from '../components/AlertLevelIcon';
 import { Card, PageHeader } from '../components/Page';
 import { RunNowButton } from '../components/RunNowButton';
 import { RunStatus } from '../components/RunStatus';
@@ -86,7 +87,7 @@ export default function OverviewPage() {
             {attention.map((a) => {
               const body = (
                 <>
-                  <LevelIcon level={a.level} />
+                  <AlertLevelIcon level={a.level} />
                   <span className="min-w-0 flex-1">
                     <span className="block">{a.text}</span>
                     {a.detail && <span className="block text-xs text-muted">{a.detail}</span>}
@@ -111,14 +112,4 @@ export default function OverviewPage() {
       </Card>
     </div>
   );
-}
-
-const LEVEL_LABEL: Record<AlertLevel, string> = { urgent: 'Urgent', normal: 'Needs a look', info: 'For information' };
-
-function LevelIcon({ level }: { level: AlertLevel }) {
-  const cls = 'mt-0.5 size-4 shrink-0';
-  const label = LEVEL_LABEL[level];
-  if (level === 'urgent') return <AlertOctagon className={`${cls} text-bad`} aria-label={label} />;
-  if (level === 'normal') return <AlertTriangle className={`${cls} text-warn`} aria-label={label} />;
-  return <Info className={`${cls} text-muted`} aria-label={label} />;
 }
