@@ -50,3 +50,41 @@ jobs:
           tags: |
             ghcr.io/${{ env.IMAGE }}:${{ needs.release-please.outputs.tag }}
             ghcr.io/${{ env.IMAGE }}:latest
+
+  # The sideloadable Android app (wera-admin#88): the Trusted Web Activity
+  # in android/, signed with the release key, attached to the release as
+  # wera-admin-<version>.apk.
+  android:
+    needs: release-please
+    if: needs.release-please.outputs.created == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.release-please.outputs.tag }}
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Build and sign the APK
+        working-directory: android
+        env:
+          TAG: ${{ needs.release-please.outputs.tag }}
+          KEYSTORE_B64: ${{ secrets.WERA_ADMIN_KEYSTORE_B64 }}
+          WERA_ADMIN_KEYSTORE_PASSWORD: ${{ secrets.WERA_ADMIN_KEYSTORE_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_B64" || { echo "::error::the WERA_ADMIN_KEYSTORE_B64 secret is missing"; exit 1; }
+          export WERA_ADMIN_KEYSTORE="$RUNNER_TEMP/release.keystore"
+          echo "$KEYSTORE_B64" | base64 -d > "$WERA_ADMIN_KEYSTORE"
+          version=${TAG#v}
+          IFS=. read -r major minor patch <<<"$version"
+          code=$((major * 1000000 + minor * 1000 + patch))
+          ./gradlew assembleRelease --no-daemon -PversionName="$version" -PversionCode="$code"
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/wera-admin-$version.apk"
+          rm -f "$WERA_ADMIN_KEYSTORE"
+      - name: Attach it to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.release-please.outputs.tag }}
+        run: gh release upload "$TAG" "$RUNNER_TEMP/wera-admin-${TAG#v}.apk" --clobber
