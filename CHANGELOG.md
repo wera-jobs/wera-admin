@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.1](https://github.com/wera-jobs/wera-admin/compare/wera-admin-v0.8.0...wera-admin-v0.8.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **deps:** bump the production group across 1 directory with 4 updates ([c57b1ab](https://github.com/wera-jobs/wera-admin/commit/c57b1ab7eb3dc43011e558fca33c0c8fe4e6593a))
+
 ## [0.8.0](https://github.com/wera-jobs/wera-admin/compare/wera-admin-v0.7.0...wera-admin-v0.8.0) (2026-12-05)
 
 
