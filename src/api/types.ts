@@ -35,6 +35,8 @@ export interface OverviewResponse {
   monthly_cap_usd: number;
   email_enabled: boolean;
   run_trigger: boolean;
+  /** Open alerts from the server's checks (older servers send none). */
+  alerts?: AdminAlert[];
 }
 
 /** One account as admins see it. */
@@ -256,4 +258,42 @@ export interface Traffic {
   countries: TrafficRow[] | null;
   requests: RequestDay[] | null;
   top_routes: RouteRow[] | null;
+}
+
+/** GET /api/admin/mfa: the session's authenticator state. */
+export interface MfaStatus {
+  required: boolean;
+  enrolled: boolean;
+  verified: boolean;
+}
+
+export type AlertLevel = 'urgent' | 'normal' | 'info';
+
+/** An admin alert (open, or closed within the week). */
+export interface AdminAlert {
+  id: number;
+  key: string;
+  level: AlertLevel;
+  title: string;
+  detail: string;
+  link: string;
+  opened_at: string;
+  seen_at: string;
+  resolved_at: string | null;
+}
+
+export type PushLevel = 'urgent' | 'normal' | 'summary';
+
+export interface PushSubscriptionInfo {
+  id: number;
+  endpoint: string;
+  levels: PushLevel[];
+  device: string;
+}
+
+/** GET /api/admin/push. */
+export interface PushInfo {
+  vapid_public_key: string;
+  channels: string[] | null;
+  subscriptions: PushSubscriptionInfo[];
 }

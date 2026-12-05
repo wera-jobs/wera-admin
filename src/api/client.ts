@@ -1,10 +1,25 @@
 export class ApiError extends Error {
   readonly status: number;
+  /** For an admin route that wants an authenticator code: "enroll" or "verify". */
+  readonly mfa?: string;
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, mfa?: string) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
+    this.mfa = mfa;
+  }
+}
+
+/** Fired when an admin route asks for an authenticator code (the session's code ran out). */
+export const MFA_EVENT = 'wera:mfa';
+
+function mfaStep(text: string): string | undefined {
+  try {
+    const parsed = JSON.parse(text) as { mfa?: unknown };
+    return typeof parsed.mfa === 'string' ? parsed.mfa : undefined;
+  } catch {
+    return undefined;
   }
 }
 
@@ -52,10 +67,15 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
     credentials: 'same-origin',
     headers: json ? { 'Content-Type': 'application/json', ...init?.headers } : init?.headers,
   });
-  if (res.status === 401 && !path.startsWith('/api/auth/')) {
+  if (res.status === 401 && !path.startsWith('/api/auth/') && !path.startsWith('/api/admin/mfa')) {
     window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
   }
-  if (!res.ok) throw new ApiError(res.status, failureMessage(res, await res.text().catch(() => '')));
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    const mfa = res.status === 403 ? mfaStep(text) : undefined;
+    if (mfa && !path.startsWith('/api/admin/mfa')) window.dispatchEvent(new Event(MFA_EVENT));
+    throw new ApiError(res.status, failureMessage(res, text), mfa);
+  }
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
 }

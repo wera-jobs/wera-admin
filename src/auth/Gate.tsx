@@ -2,23 +2,32 @@ import { useEffect, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { ShieldAlert } from 'lucide-react';
 import { signOutLocally, useLogout, useMe } from '../api/auth';
-import { UNAUTHORIZED_EVENT } from '../api/client';
+import { MFA_EVENT, UNAUTHORIZED_EVENT } from '../api/client';
+import { useMfa } from '../api/mfa';
 import { ErrorState, Skeleton } from '../components/States';
 import { LoginPage } from './LoginPage';
+import { MfaPage } from './MfaPage';
 
 /**
  * Shows its children only to a signed-in admin. A session that ends (any
  * 401) returns to the sign-in page; a non-admin account is told so and can
- * sign out. The API checks every admin request on its own as well.
+ * sign out. An admin whose session has not entered an authenticator code
+ * is asked for one. The API checks every admin request on its own as well.
  */
 export function Gate({ children }: { children: ReactNode }) {
   const me = useMe();
   const qc = useQueryClient();
   const logout = useLogout();
+  const mfa = useMfa(!!me.data?.is_admin);
   useEffect(() => {
     const onUnauthorized = () => signOutLocally(qc);
+    const onMfa = () => void qc.invalidateQueries({ queryKey: ['mfa'] });
     window.addEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
-    return () => window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
+    window.addEventListener(MFA_EVENT, onMfa);
+    return () => {
+      window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
+      window.removeEventListener(MFA_EVENT, onMfa);
+    };
   }, [qc]);
 
   if (me.isLoading) return <div className="p-8"><Skeleton className="h-40 w-full" /></div>;
@@ -39,5 +48,7 @@ export function Gate({ children }: { children: ReactNode }) {
       </main>
     );
   }
+  if (mfa.isLoading) return <div className="p-8"><Skeleton className="h-40 w-full" /></div>;
+  if (mfa.data?.required && !mfa.data.verified) return <MfaPage enrolled={mfa.data.enrolled} />;
   return <>{children}</>;
 }
