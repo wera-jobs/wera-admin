@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.7.0](https://github.com/wera-jobs/wera-admin/compare/wera-admin-v0.6.0...wera-admin-v0.7.0) (2026-12-05)
+
+
+### Features
+
+* alerts, authenticator sign-in, phone layout, installable app and Android APK ([e36eab3](https://github.com/wera-jobs/wera-admin/commit/e36eab3d8016053d954595294fb54b0c3fc80b00))
+* **alerts:** an Alerts page, and phone alerts by Web Push ([7b67d55](https://github.com/wera-jobs/wera-admin/commit/7b67d5570950a9c874480669728f2f41b476a156)), closes [#87](https://github.com/wera-jobs/wera-admin/issues/87)
+* **android:** a sideloadable Android app for the console ([5ab8398](https://github.com/wera-jobs/wera-admin/commit/5ab8398b31fa0ca54e3560eabe599e39f798d726)), closes [#88](https://github.com/wera-jobs/wera-admin/issues/88)
+* **auth:** sign in with an authenticator code after the password ([112cf5a](https://github.com/wera-jobs/wera-admin/commit/112cf5af05fc93955113af2384bc8b21437552e2)), closes [#85](https://github.com/wera-jobs/wera-admin/issues/85)
+* **nginx:** serve the console at admin.wera-jobs.com behind Cloudflare Access ([198d347](https://github.com/wera-jobs/wera-admin/commit/198d347c2822f636efad5d908868bd855cb642d1)), closes [#85](https://github.com/wera-jobs/wera-admin/issues/85)
+* **overview:** list the server's alerts under Needs attention ([5c0e8b0](https://github.com/wera-jobs/wera-admin/commit/5c0e8b0fe38094fa46f86aefe50e4614dc76c646)), closes [#82](https://github.com/wera-jobs/wera-admin/issues/82)
+* **pwa:** install the console as an app, with a shell-only service worker ([3e49b3e](https://github.com/wera-jobs/wera-admin/commit/3e49b3ea9e6f07c940b743ab4b7d34045973ef6c)), closes [#86](https://github.com/wera-jobs/wera-admin/issues/86)
+
+
+### Bug Fixes
+
+* **mobile:** tables fit a phone, and key lists become stacked rows ([58b42f8](https://github.com/wera-jobs/wera-admin/commit/58b42f8de769235205c76cd4807744771166a0ed)), closes [#81](https://github.com/wera-jobs/wera-admin/issues/81)
+
 ## [0.6.0](https://github.com/wera-jobs/wera-admin/compare/wera-admin-v0.5.1...wera-admin-v0.6.0) (2026-11-28)
 
 
