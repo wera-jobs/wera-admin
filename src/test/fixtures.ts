@@ -61,6 +61,9 @@ export function stubApi(overrides: Record<string, Handler> = {}) {
   return mockApi({
     'GET /api/auth/me': () => ({ user: me }),
     'GET /healthz': () => ({ status: 'ok', version: 'v0.3.0', commit: 'abc1234' }),
+    'GET /api/admin/mfa': () => ({ required: true, enrolled: true, verified: true }),
+    'GET /api/admin/alerts': () => ({ open: [], recent: [] }),
+    'GET /api/admin/push': () => ({ vapid_public_key: '', channels: ['ntfy'], subscriptions: [] }),
     'GET /api/admin/overview': () => overview(),
     'GET /api/admin/users': () => ({ users: [user(), user({ id: 1, email: me.email, name: 'Jesse', is_admin: true })] }),
     'GET /api/admin/users/2': () => user(),

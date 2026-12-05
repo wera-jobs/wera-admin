@@ -8,6 +8,7 @@ import { Badge } from '../components/Badge';
 import { Card, PageHeader, Th } from '../components/Page';
 import { EmptyState, ErrorState, Skeleton } from '../components/States';
 import { money, relTime } from '../lib/format';
+import { usePhone } from '../lib/usePhone';
 import { UserPanel } from './UserPanel';
 
 type Filter = 'all' | 'admins' | 'no-profile' | 'over-budget' | 'inactive';
@@ -37,6 +38,7 @@ function SpendBar({ u }: { u: AdminUser }) {
 
 /** Every account: who uses Wera, how much, and the controls for each. */
 export default function UsersPage() {
+  const phone = usePhone();
   const users = useUsers();
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
@@ -72,6 +74,26 @@ export default function UsersPage() {
         <EmptyState title="No users match" hint="Try another search or filter." />
       ) : (
         <Card>
+          {/* Phones: one row per user, the key facts under the name; the rest is in the panel. */}
+          {phone ? (
+          <ul className="divide-y divide-border/60" aria-label="Users">
+            {rows.map((u) => (
+              <li key={u.id}>
+                <button onClick={() => setOpen(u.id)} className="w-full py-2.5 text-left">
+                  <span className="flex items-center gap-1.5">
+                    <span className="truncate text-sm font-medium text-text">{u.name || u.email}</span>
+                    {u.is_admin && <Badge variant="accent">admin</Badge>}
+                    <span className="ml-auto shrink-0 font-mono text-xs text-muted">{money(u.month_spend_usd)}</span>
+                  </span>
+                  {u.name && <span className="block truncate text-xs text-faint">{u.email}</span>}
+                  <span className="mt-0.5 block text-[11px] text-muted">
+                    {u.has_profile ? 'Profile ready' : 'No profile'} · {u.matches.toLocaleString()} matches · {u.applied} applied · {u.last_login_at ? `signed in ${relTime(u.last_login_at)}` : 'never signed in'}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[820px] text-xs">
               <thead className="border-b border-border">
@@ -98,6 +120,7 @@ export default function UsersPage() {
               </tbody>
             </table>
           </div>
+          )}
         </Card>
       )}
       {open != null && <UserPanel id={open} onClose={() => setOpen(null)} />}

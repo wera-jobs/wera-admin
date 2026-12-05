@@ -30,31 +30,33 @@ function Breakdown({ rows, label, visits = false, views = false }: { rows: Traff
   if (!list.length) return <p className="py-6 text-center text-xs text-faint">No visits yet.</p>;
   const top = Math.max(...list.map((r) => r.visitors), 1);
   return (
-    <table className="w-full text-xs">
-      <thead className="border-b border-border">
-        <tr>
-          <Th>{label}</Th>
-          <Th className="text-right">Visitors</Th>
-          {views && <Th className="text-right">Views</Th>}
-          {visits && <Th className="text-right">Bounce</Th>}
-          {(visits || views) && <Th className="text-right">Time</Th>}
-        </tr>
-      </thead>
-      <tbody className="font-mono">
-        {list.map((r) => (
-          <tr key={r.label} className="border-b border-border/50">
-            <td className="relative py-2 pr-3 font-sans text-text">
-              <span className="absolute inset-y-1 left-0 rounded bg-accent/10" style={{ width: `${(100 * r.visitors) / top}%` }} aria-hidden />
-              <span className="relative break-all">{r.label}</span>
-            </td>
-            <td className="py-2 pr-3 text-right text-text">{compact(r.visitors)}</td>
-            {views && <td className="py-2 pr-3 text-right text-muted">{compact(r.pageviews ?? 0)}</td>}
-            {visits && <td className="py-2 pr-3 text-right text-muted">{pct(r.bounce_rate ?? 0, 0)}</td>}
-            {(visits || views) && <td className="py-2 pr-3 text-right text-muted">{duration(r.avg_engaged_seconds)}</td>}
+    <div className="overflow-x-auto">
+      <table className="w-full text-xs">
+        <thead className="border-b border-border">
+          <tr>
+            <Th>{label}</Th>
+            <Th className="text-right">Visitors</Th>
+            {views && <Th className="text-right">Views</Th>}
+            {visits && <Th className="text-right">Bounce</Th>}
+            {(visits || views) && <Th className="text-right">Time</Th>}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody className="font-mono">
+          {list.map((r) => (
+            <tr key={r.label} className="border-b border-border/50">
+              <td className="relative py-2 pr-3 font-sans text-text">
+                <span className="absolute inset-y-1 left-0 rounded bg-accent/10" style={{ width: `${(100 * r.visitors) / top}%` }} aria-hidden />
+                <span className="relative break-all">{r.label}</span>
+              </td>
+              <td className="py-2 pr-3 text-right text-text">{compact(r.visitors)}</td>
+              {views && <td className="py-2 pr-3 text-right text-muted">{compact(r.pageviews ?? 0)}</td>}
+              {visits && <td className="py-2 pr-3 text-right text-muted">{pct(r.bounce_rate ?? 0, 0)}</td>}
+              {(visits || views) && <td className="py-2 pr-3 text-right text-muted">{duration(r.avg_engaged_seconds)}</td>}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -131,21 +133,23 @@ export default function TrafficPage() {
             <Card title="Countries"><Breakdown rows={q.data?.countries} label="Country" /></Card>
           </div>
           <Card title="Busiest API routes">
-            <table className="w-full text-xs">
-              <thead className="border-b border-border">
-                <tr><Th>Route</Th><Th className="text-right">Requests</Th><Th className="text-right">Server errors</Th><Th className="text-right">Average</Th></tr>
-              </thead>
-              <tbody className="font-mono">
-                {(q.data?.top_routes ?? []).map((r) => (
-                  <tr key={`${r.method} ${r.route}`} className="border-b border-border/50">
-                    <td className="py-2 pr-3 text-text"><span className="text-faint">{r.method}</span> {r.route}</td>
-                    <td className="py-2 pr-3 text-right text-text">{compact(r.requests)}</td>
-                    <td className={clsx('py-2 pr-3 text-right', r.errors_5xx ? 'text-bad' : 'text-muted')}>{compact(r.errors_5xx)}</td>
-                    <td className="py-2 pr-3 text-right text-muted">{Math.round(r.avg_ms)} ms</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-max text-xs">
+                <thead className="border-b border-border">
+                  <tr><Th>Route</Th><Th className="text-right">Requests</Th><Th className="text-right">Server errors</Th><Th className="text-right">Average</Th></tr>
+                </thead>
+                <tbody className="font-mono">
+                  {(q.data?.top_routes ?? []).map((r) => (
+                    <tr key={`${r.method} ${r.route}`} className="border-b border-border/50">
+                      <td className="py-2 pr-3 text-text"><span className="text-faint">{r.method}</span> {r.route}</td>
+                      <td className="py-2 pr-3 text-right text-text">{compact(r.requests)}</td>
+                      <td className={clsx('py-2 pr-3 text-right', r.errors_5xx ? 'text-bad' : 'text-muted')}>{compact(r.errors_5xx)}</td>
+                      <td className="py-2 pr-3 text-right text-muted">{Math.round(r.avg_ms)} ms</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </Card>
         </>
       )}

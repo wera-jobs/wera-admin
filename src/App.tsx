@@ -19,6 +19,7 @@ const EmailPage = lazyPage(() => import('./pages/EmailPage'));
 const AuditPage = lazyPage(() => import('./pages/AuditPage'));
 const ReportsPage = lazyPage(() => import('./pages/ReportsPage'));
 const QualityPage = lazyPage(() => import('./pages/QualityPage'));
+const AlertsPage = lazyPage(() => import('./pages/AlertsPage'));
 
 /** The routes, for the app and for tests (which bring their own router). */
 export function AdminRoutes() {
@@ -27,6 +28,7 @@ export function AdminRoutes() {
       <Routes>
         <Route element={<Shell />}>
           <Route index element={<OverviewPage />} />
+          <Route path="alerts" element={<AlertsPage />} />
           <Route path="users" element={<UsersPage />} />
           <Route path="runs" element={<RunsPage />} />
           <Route path="traffic" element={<TrafficPage />} />

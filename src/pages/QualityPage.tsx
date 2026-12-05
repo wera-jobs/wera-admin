@@ -14,23 +14,25 @@ const tone = (acc: number, filled: number) => (filled === 0 ? 'text-faint' : acc
 
 function Rows({ rows, first }: { rows: QualityRow[]; first: string }) {
   return (
-    <table className="w-full text-xs">
-      <thead className="border-b border-border">
-        <tr><Th>{first}</Th><Th className="text-right">Fields</Th><Th className="text-right">Filled</Th><Th className="text-right">Changed</Th><Th className="text-right">Accuracy</Th><Th className="text-right">Coverage</Th></tr>
-      </thead>
-      <tbody className="font-mono">
-        {rows.map((r) => (
-          <tr key={`${r.system}|${r.purpose}`} className="border-b border-border/50">
-            <td className="py-2 pr-3 font-sans text-text">{first === 'System' ? r.system : `${r.purpose} · ${r.system}`}</td>
-            <td className="py-2 pr-3 text-right text-muted">{r.fields}</td>
-            <td className="py-2 pr-3 text-right text-muted">{r.filled}</td>
-            <td className="py-2 pr-3 text-right text-muted">{r.changed}</td>
-            <td className={clsx('py-2 pr-3 text-right', tone(r.accuracy, r.filled))}>{r.filled ? pct(r.accuracy * 100, 0) : '—'}</td>
-            <td className="py-2 pr-3 text-right text-muted">{pct(r.coverage * 100, 0)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-max text-xs">
+        <thead className="border-b border-border">
+          <tr><Th>{first}</Th><Th className="text-right">Fields</Th><Th className="text-right">Filled</Th><Th className="text-right">Changed</Th><Th className="text-right">Accuracy</Th><Th className="text-right">Coverage</Th></tr>
+        </thead>
+        <tbody className="font-mono">
+          {rows.map((r) => (
+            <tr key={`${r.system}|${r.purpose}`} className="border-b border-border/50">
+              <td className="py-2 pr-3 font-sans text-text">{first === 'System' ? r.system : `${r.purpose} · ${r.system}`}</td>
+              <td className="py-2 pr-3 text-right text-muted">{r.fields}</td>
+              <td className="py-2 pr-3 text-right text-muted">{r.filled}</td>
+              <td className="py-2 pr-3 text-right text-muted">{r.changed}</td>
+              <td className={clsx('py-2 pr-3 text-right', tone(r.accuracy, r.filled))}>{r.filled ? pct(r.accuracy * 100, 0) : '—'}</td>
+              <td className="py-2 pr-3 text-right text-muted">{pct(r.coverage * 100, 0)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
