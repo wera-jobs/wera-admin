@@ -1,13 +1,14 @@
 import { Suspense, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import clsx from 'clsx';
-import { LogOut, Menu, X } from 'lucide-react';
+import { Download, LogOut, Menu, RefreshCw, X } from 'lucide-react';
 import { useHealth } from '../api/admin';
 import { useLogout, useMe } from '../api/auth';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { Logo } from '../components/Logo';
 import { SkeletonRows } from '../components/States';
 import { SpendBanner } from '../components/SpendBanner';
+import { applyUpdate, useInstallPrompt, useUpdateReady } from '../lib/pwa';
 import { ThemeToggle } from '../lib/theme';
 import { NAV } from './nav';
 
@@ -64,6 +65,29 @@ function Brand() {
   );
 }
 
+/** "Reload for the new version": a new build waits until the admin is ready. */
+function UpdateBanner() {
+  const ready = useUpdateReady();
+  if (!ready) return null;
+  return (
+    <div role="status" className="mb-4 flex items-center gap-2 rounded-card border border-accent/30 bg-accent/10 px-3 py-2 text-xs text-text">
+      <RefreshCw className="size-3.5 text-accent" /> A new version of the console is ready.
+      <button onClick={applyUpdate} className="ml-auto rounded-md bg-accent px-2.5 py-1 font-semibold text-bg hover:bg-accent/85">Reload</button>
+    </div>
+  );
+}
+
+/** Shown only when the browser offers to install the console as an app. */
+function InstallButton({ className }: { className?: string }) {
+  const install = useInstallPrompt();
+  if (!install) return null;
+  return (
+    <button onClick={install} className={clsx('inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-muted hover:bg-surface-2 hover:text-text', className)}>
+      <Download className="size-3.5" /> Install
+    </button>
+  );
+}
+
 export function Shell() {
   const location = useLocation();
   const [open, setOpen] = useState(false);
@@ -75,7 +99,10 @@ export function Shell() {
         <Account />
         <div className="flex items-center gap-2 border-t border-border px-4 py-3 text-[11px] text-faint">
           <Versions />
-          <ThemeToggle className="-my-1 ml-auto" />
+          <div className="-my-1 ml-auto flex items-center gap-1">
+            <InstallButton />
+            <ThemeToggle />
+          </div>
         </div>
       </aside>
 
@@ -97,9 +124,13 @@ export function Shell() {
         <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-border bg-bg/80 px-4 backdrop-blur lg:hidden">
           <button onClick={() => setOpen(true)} aria-label="Open menu" className="rounded-md p-1.5 text-muted hover:text-text"><Menu className="size-5" /></button>
           <Brand />
-          <ThemeToggle className="ml-auto" />
+          <div className="ml-auto flex items-center gap-1">
+            <InstallButton />
+            <ThemeToggle />
+          </div>
         </header>
         <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 md:px-6">
+          <UpdateBanner />
           <SpendBanner />
           <ErrorBoundary resetKey={location.pathname}>
             <Suspense fallback={<SkeletonRows rows={6} />}>
