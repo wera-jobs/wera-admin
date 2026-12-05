@@ -36,6 +36,19 @@ describe('CompaniesPage', () => {
     await userEvent.click(screen.getByLabelText(/Only failing/));
     expect(screen.queryByText('Jump Trading')).toBeNull();
   });
+
+  it('lists companies still waiting for a job board', async () => {
+    stubApi({
+      'GET /api/admin/companies/wanted': () => ({ companies: [
+        { id: 7, name: 'Corner Bakery Labs', url: 'https://careers.example.com/1', title: 'Data Engineer', wanted_at: '2026-12-01T10:00:00Z', jobs: 2, checked_at: null },
+      ] }),
+    });
+    renderAdmin('/companies');
+    const section = await screen.findByRole('region', { name: 'Companies without a job board' });
+    expect(section).toHaveTextContent('Corner Bakery Labs');
+    expect(section).toHaveTextContent('2 jobs added, latest "Data Engineer"');
+    expect(section).toHaveTextContent('looked not yet');
+  });
 });
 
 describe('ContentPage', () => {

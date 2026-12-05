@@ -2,7 +2,7 @@ import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClie
 import { api } from './client';
 import type {
   AdminAlert, PushInfo, PushLevel,
-  AdminUser, AuditEntry, Company, ContentItem, ProblemReport, ContentKind, ContentStatus, EmailOverview, OverviewResponse, Run, Traffic, Usage, UserChange,
+  AdminUser, AuditEntry, Company, ContentItem, ProblemReport, ContentKind, ContentStatus, EmailOverview, OverviewResponse, Run, Traffic, Usage, UserChange, WantedCompany,
 } from './types';
 
 // Every admin read refreshes on its own: the console is often left open.
@@ -97,6 +97,10 @@ export function useTraffic(days: number) {
     placeholderData: keepPreviousData,
     ...LIVE,
   });
+}
+
+export function useWantedCompanies() {
+  return useQuery({ queryKey: ['companies', 'wanted'], queryFn: () => api<{ companies: WantedCompany[] }>('/api/admin/companies/wanted'), ...LIVE });
 }
 
 export function useCompanies() {

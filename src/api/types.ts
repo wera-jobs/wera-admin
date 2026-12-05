@@ -137,6 +137,17 @@ export interface Company {
   jobs_scored: number;
 }
 
+/** A company users added jobs from whose job board Wera has not found. */
+export interface WantedCompany {
+  id: number;
+  name: string;
+  url: string;
+  title: string;
+  wanted_at: string;
+  jobs: number;
+  checked_at?: string | null;
+}
+
 export type ContentKind = 'post' | 'comment';
 export type ContentStatus = 'published' | 'rejected';
 
