@@ -68,13 +68,21 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v6
       - name: Build and sign the APK
+        id: apk
         working-directory: android
         env:
           TAG: ${{ needs.release-please.outputs.tag }}
           KEYSTORE_B64: ${{ secrets.WERA_ADMIN_KEYSTORE_B64 }}
           WERA_ADMIN_KEYSTORE_PASSWORD: ${{ secrets.WERA_ADMIN_KEYSTORE_PASSWORD }}
         run: |
-          test -n "$KEYSTORE_B64" || { echo "::error::the WERA_ADMIN_KEYSTORE_B64 secret is missing"; exit 1; }
+          # Until the owner adds the signing key, skip the APK instead of failing
+          # the release: an unsigned or debug-signed APK would not update the
+          # installed app.
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$WERA_ADMIN_KEYSTORE_PASSWORD" ]; then
+            echo "::warning::no APK for this release: set the WERA_ADMIN_KEYSTORE_B64 and WERA_ADMIN_KEYSTORE_PASSWORD secrets to build one"
+            echo "built=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           export WERA_ADMIN_KEYSTORE="$RUNNER_TEMP/release.keystore"
           echo "$KEYSTORE_B64" | base64 -d > "$WERA_ADMIN_KEYSTORE"
           version=${TAG#v}
@@ -83,7 +91,9 @@ jobs:
           ./gradlew assembleRelease --no-daemon -PversionName="$version" -PversionCode="$code"
           cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/wera-admin-$version.apk"
           rm -f "$WERA_ADMIN_KEYSTORE"
+          echo "built=true" >> "$GITHUB_OUTPUT"
       - name: Attach it to the release
+        if: steps.apk.outputs.built == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ needs.release-please.outputs.tag }}
