@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.8.0](https://github.com/wera-jobs/wera-admin/compare/wera-admin-v0.7.0...wera-admin-v0.8.0) (2026-12-05)
+
+
+### Features
+
+* **companies:** list companies still waiting for a job board ([c5a4f07](https://github.com/wera-jobs/wera-admin/commit/c5a4f07f3fb6c3c0112ebfa1bf930997a2968687))
+* **companies:** list companies still waiting for a job board ([6bb5ec2](https://github.com/wera-jobs/wera-admin/commit/6bb5ec218c0712f44b28ecd138e887259b331416))
+
 ## [0.7.0](https://github.com/wera-jobs/wera-admin/compare/wera-admin-v0.6.0...wera-admin-v0.7.0) (2026-12-05)
 
 
