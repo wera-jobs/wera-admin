@@ -4,6 +4,7 @@ import type { AuditEntry } from '../api/types';
 import { BUTTON, Card, PageHeader, Th } from '../components/Page';
 import { EmptyState, ErrorState, SkeletonRows } from '../components/States';
 import { absTime, relTime } from '../lib/format';
+import { usePhone } from '../lib/usePhone';
 
 const ACTION: Record<string, string> = {
   'user.update': 'Changed an account',
@@ -26,6 +27,7 @@ function detailText(e: AuditEntry): string {
 
 /** Every change made in this console: who, what, and when. */
 export default function AuditPage() {
+  const phone = usePhone();
   const q = useAudit();
   const entries = q.data?.pages.flatMap((p) => p.entries) ?? [];
   return (
@@ -39,6 +41,20 @@ export default function AuditPage() {
         <EmptyState title="No admin changes yet" hint="Changes to accounts, moderation and runs will show up here." />
       ) : (
         <Card>
+          {phone ? (
+          <ul className="divide-y divide-border/60" aria-label="Admin changes">
+            {entries.map((e) => (
+              <li key={e.id} className="py-2.5 text-xs">
+                <span className="flex items-center gap-2">
+                  <span className="text-sm text-text">{ACTION[e.action] ?? e.action}</span>
+                  <span className="ml-auto shrink-0 text-muted" title={absTime(e.created_at)}>{relTime(e.created_at)}</span>
+                </span>
+                <span className="block text-[11px] text-muted">{e.actor} · <span className="font-mono">{e.target}</span></span>
+                {detailText(e) && <span className="block text-[11px] text-faint">{detailText(e)}</span>}
+              </li>
+            ))}
+          </ul>
+          ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-xs">
               <thead className="border-b border-border"><tr><Th>When</Th><Th>Admin</Th><Th>What</Th><Th>Target</Th><Th>Details</Th></tr></thead>
@@ -55,6 +71,7 @@ export default function AuditPage() {
               </tbody>
             </table>
           </div>
+          )}
           {q.hasNextPage && (
             <button className={`${BUTTON} mt-3`} disabled={q.isFetchingNextPage} onClick={() => void q.fetchNextPage()}>
               {q.isFetchingNextPage ? 'Loading…' : 'Older'}

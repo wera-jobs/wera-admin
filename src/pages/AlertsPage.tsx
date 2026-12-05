@@ -114,7 +114,7 @@ function PhoneAlerts() {
   return (
     <div className="space-y-4">
       <p className="text-xs text-muted">
-        Ways out from the server: {channels.length === 0 ? 'none set up yet.' : channels.map((c) => (c === 'webpush' ? 'Web Push to devices below' : 'the ntfy topic')).join(' and ')}.
+        Ways out from the server: {channels.length === 0 ? 'none set up yet' : channels.map((c) => (c === 'webpush' ? 'Web Push to devices below' : 'the ntfy topic')).join(' and ')}.
         Alerts carry counts and links, never a user's details.
       </p>
       <ThisDevice vapidKey={push.data.vapid_public_key} />

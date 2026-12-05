@@ -7,11 +7,13 @@ import { Badge } from '../components/Badge';
 import { Card, PageHeader, Th } from '../components/Page';
 import { ErrorState, Skeleton } from '../components/States';
 import { relTime } from '../lib/format';
+import { usePhone } from '../lib/usePhone';
 
 const PAGE = 100;
 
 /** Every watched company and how its last fetch went, failures first. */
 export default function CompaniesPage() {
+  const phone = usePhone();
   const companies = useCompanies();
   const [q, setQ] = useState('');
   const [failingOnly, setFailingOnly] = useState(false);
@@ -43,7 +45,24 @@ export default function CompaniesPage() {
         <ErrorState message={errorMessage(companies.error)} onRetry={() => void companies.refetch()} />
       ) : (
         <Card>
+          {phone && (
+          <ul className="divide-y divide-border/60" aria-label="Companies">
+            {rows.slice(0, shown).map((c) => (
+              <li key={c.id} className="py-2.5">
+                <span className="flex items-center gap-1.5">
+                  <span className={clsx('inline-block size-1.5 shrink-0 rounded-full', c.last_fetch_ok === true ? 'bg-good' : c.last_fetch_ok === false ? 'bg-bad' : 'bg-faint')} />
+                  <span className="truncate text-sm font-medium text-text">{c.name}</span>
+                  {!c.enabled && <Badge variant="neutral">off</Badge>}
+                  <span className="ml-auto shrink-0 font-mono text-xs text-text">{c.jobs_open.toLocaleString()}</span>
+                </span>
+                <span className="block text-[11px] text-muted">{c.ats} · {c.industry} · fetched {relTime(c.last_fetch_at)}</span>
+                {c.last_fetch_error && <span className="block truncate text-[11px] text-bad" title={c.last_fetch_error}>{c.last_fetch_error}</span>}
+              </li>
+            ))}
+          </ul>
+          )}
           <div className="overflow-x-auto">
+            {!phone && (
             <table className="w-full min-w-[680px] text-xs">
               <thead className="border-b border-border"><tr><Th>Name</Th><Th>Job board</Th><Th>Industry</Th><Th>Watched</Th><Th>Last fetch</Th><Th>Open jobs</Th></tr></thead>
               <tbody>
@@ -65,6 +84,7 @@ export default function CompaniesPage() {
                 ))}
               </tbody>
             </table>
+            )}
             {rows.length === 0 && <p className="py-6 text-center text-xs text-faint">No companies match.</p>}
             {shown < rows.length && (
               <button onClick={() => setShown((n) => n + PAGE)} className="mt-3 rounded-lg border border-border bg-surface-2 px-3 py-1.5 text-xs font-medium text-muted hover:text-text">
