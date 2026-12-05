@@ -70,6 +70,7 @@ export function stubApi(overrides: Record<string, Handler> = {}) {
     'GET /api/admin/runs': () => ({ runs: [run()] }),
     'GET /api/admin/usage': () => usage,
     'GET /api/admin/companies': () => ({ companies: [company()] }),
+    'GET /api/admin/companies/wanted': () => ({ companies: [] }),
     'GET /api/admin/content': () => ({ items: [content()] }),
     'GET /api/admin/audit': () => ({ entries: [audit(3)] }),
     'GET /api/admin/reports': () => ({ reports: [report()] }),
