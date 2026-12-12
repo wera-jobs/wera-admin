@@ -7,6 +7,7 @@ import clsx from 'clsx';
 import { useAutofillQuality, useLiveTests, type QualityRow } from '../api/admin';
 import { errorMessage } from '../api/client';
 import { Card, PageHeader, Th } from '../components/Page';
+import { RangePicker } from '../components/RangePicker';
 import { EmptyState, ErrorState, Skeleton } from '../components/States';
 import { pct } from '../lib/format';
 
@@ -88,11 +89,7 @@ export default function QualityPage() {
     <div className="space-y-4">
       <PageHeader title="Autofill quality"
         hint="Of the fields Wera filled, the share people left as filled (accuracy), and of the fields it read, the share it filled (coverage). Reported per page when people move on or submit; purposes only, never what they typed."
-        actions={(
-          <select aria-label="Period" value={days} onChange={(e) => setDays(Number(e.target.value))} className="rounded-md border border-border bg-surface px-2 py-1 text-xs">
-            {[7, 30, 90].map((d) => <option key={d} value={d}>Last {d} days</option>)}
-          </select>
-        )} />
+        actions={<RangePicker value={days} onChange={setDays} />} />
       <Card title="Nightly live test">
         <LiveTests />
       </Card>

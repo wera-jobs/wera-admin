@@ -33,8 +33,8 @@ function Versions() {
   const health = useHealth();
   return (
     <span className="flex items-center gap-2 truncate font-mono" title={`admin ${__APP_COMMIT__} · api ${health.data?.commit ?? '?'}`}>
-      <span className={clsx('inline-block size-2 shrink-0 rounded-full', health.data ? 'bg-good' : health.isError ? 'bg-bad' : 'bg-warn')}
-        aria-label={health.data ? 'API healthy' : 'API unreachable'} />
+      <span role="img" className={clsx('inline-block size-2 shrink-0 rounded-full', health.data ? 'bg-good' : health.isError ? 'bg-bad' : 'bg-warn')}
+        aria-label={health.data ? 'API healthy' : health.isError ? 'API unreachable' : 'Checking the API'} />
       v{__APP_VERSION__}{health.data && <> · api {health.data.version}</>}
     </span>
   );
@@ -97,12 +97,8 @@ export function Shell() {
         <div className="flex h-14 items-center border-b border-border px-5"><Brand /></div>
         <Nav />
         <Account />
-        <div className="flex items-center gap-2 border-t border-border px-4 py-3 text-[11px] text-faint">
+        <div className="border-t border-border px-4 py-3 text-[11px] text-faint">
           <Versions />
-          <div className="-my-1 ml-auto flex items-center gap-1">
-            <InstallButton />
-            <ThemeToggle />
-          </div>
         </div>
       </aside>
 
@@ -121,9 +117,10 @@ export function Shell() {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col lg:pl-56">
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-border bg-bg/80 px-4 backdrop-blur lg:hidden">
-          <button onClick={() => setOpen(true)} aria-label="Open menu" className="rounded-md p-1.5 text-muted hover:text-text"><Menu className="size-5" /></button>
-          <Brand />
+        {/* The top bar on every screen: the menu and name on phones, and the theme toggle at the right, as in the dashboard. */}
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-border bg-bg/80 px-4 backdrop-blur md:px-6">
+          <button onClick={() => setOpen(true)} aria-label="Open menu" className="rounded-md p-1.5 text-muted hover:text-text lg:hidden"><Menu className="size-5" /></button>
+          <span className="lg:hidden"><Brand /></span>
           <div className="ml-auto flex items-center gap-1">
             <InstallButton />
             <ThemeToggle />

@@ -67,7 +67,8 @@ export interface UserChange {
 }
 
 /** 'ok' | 'partial' | 'failed', or null while the run is in flight. */
-export type RunStatus = 'ok' | 'partial' | 'failed' | null;
+/** 'running' while a run is in flight (older APIs sent null). */
+export type RunStatus = 'running' | 'ok' | 'partial' | 'failed' | null;
 
 export interface Run {
   id: number;

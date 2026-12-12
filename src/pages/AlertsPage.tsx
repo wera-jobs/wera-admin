@@ -7,6 +7,7 @@ import type { AdminAlert, PushLevel } from '../api/types';
 import { AlertLevelIcon } from '../components/AlertLevelIcon';
 import { BUTTON, BUTTON_PRIMARY, Card, PageHeader } from '../components/Page';
 import { ErrorState, SkeletonRows } from '../components/States';
+import { summarizeAlerts } from '../lib/alerts';
 import { absTime, relTime } from '../lib/format';
 import { currentSubscription, deviceName, pushSupported, subscribeDevice } from '../lib/pwa';
 import { toast } from '../lib/toast';
@@ -157,12 +158,12 @@ export default function AlertsPage() {
             {q.isLoading ? <SkeletonRows rows={3} /> : !q.data ? <ErrorState message={errorMessage(q.error)} onRetry={() => void q.refetch()} /> : q.data.open.length === 0 ? (
               <p className="flex items-center gap-2 text-sm text-good"><CheckCircle2 className="size-4" /> Nothing right now.</p>
             ) : (
-              <ul className="divide-y divide-border">{q.data.open.map((a) => <AlertRow key={a.id} a={a} />)}</ul>
+              <ul className="divide-y divide-border">{summarizeAlerts(q.data.open).map((a) => <AlertRow key={a.key} a={a} />)}</ul>
             )}
           </Card>
           {q.data && q.data.recent.length > 0 && (
             <Card title="Cleared this week">
-              <ul className="divide-y divide-border">{q.data.recent.map((a) => <AlertRow key={a.id} a={a} />)}</ul>
+              <ul className="divide-y divide-border">{summarizeAlerts(q.data.recent).map((a) => <AlertRow key={`${a.key}-${a.id}`} a={a} />)}</ul>
             </Card>
           )}
         </div>

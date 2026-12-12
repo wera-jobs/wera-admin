@@ -1,5 +1,5 @@
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api } from './client';
+import { api, apiText } from './client';
 import type {
   AdminAlert, PushInfo, PushLevel,
   AdminUser, AuditEntry, Company, ContentItem, ProblemReport, ContentKind, ContentStatus, EmailOverview, OverviewResponse, Run, Traffic, Usage, UserChange, WantedCompany,
@@ -68,7 +68,10 @@ export function useRuns(limit = 30) {
     queryKey: ['runs', limit],
     queryFn: () => api<{ runs: Run[] }>(`/api/admin/runs?limit=${limit}`),
     // Poll faster while a run is in flight.
-    refetchInterval: (q) => (q.state.data?.runs[0] && q.state.data.runs[0].status == null ? 5_000 : 30_000),
+    refetchInterval: (q) => {
+      const latest = q.state.data?.runs[0];
+      return latest && (latest.status === 'running' || latest.status == null) ? 5_000 : 30_000;
+    },
   });
 }
 
@@ -97,6 +100,18 @@ export function useTraffic(days: number) {
     placeholderData: keepPreviousData,
     ...LIVE,
   });
+}
+
+/** Industry names by id (config/industries.yaml); they change only with a release. */
+export function useIndustryNames() {
+  const q = useQuery({
+    queryKey: ['industries'],
+    queryFn: () => api<{ industries: { id: string; label: string }[] }>('/api/admin/industries'),
+    staleTime: Infinity,
+  });
+  const names = new Map((q.data?.industries ?? []).map((i) => [i.id, i.label]));
+  // Until the names arrive (or on an older API), a readable form of the id.
+  return (id: string) => names.get(id) ?? (id.charAt(0).toUpperCase() + id.slice(1)).replace(/_/g, ' ');
 }
 
 export function useWantedCompanies() {
@@ -156,6 +171,24 @@ export function useDeleteContent() {
 
 export function useEmail() {
   return useQuery({ queryKey: ['email'], queryFn: () => api<EmailOverview>('/api/admin/email'), ...LIVE });
+}
+
+/**
+ * A template filled with sample data (the digest uses the admin's own
+ * matches), as HTML or plain text. Kept for a few minutes, so switching
+ * templates shows the cached one at once.
+ */
+export function emailPreviewQuery(name: string, format: 'html' | 'text') {
+  return {
+    queryKey: ['email-preview', name, format] as const,
+    queryFn: () => apiText(`/api/admin/email/preview/${encodeURIComponent(name)}${format === 'text' ? '?format=text' : ''}`),
+    staleTime: 5 * 60_000,
+  };
+}
+
+export function useEmailPreview(name: string, format: 'html' | 'text', enabled = true) {
+  // The last preview stays on screen until the next one is here.
+  return useQuery({ ...emailPreviewQuery(name, format), enabled, placeholderData: keepPreviousData });
 }
 
 export function useSendTestEmail() {

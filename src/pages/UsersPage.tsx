@@ -7,7 +7,7 @@ import type { AdminUser } from '../api/types';
 import { Badge } from '../components/Badge';
 import { Card, PageHeader, Th } from '../components/Page';
 import { EmptyState, ErrorState, Skeleton } from '../components/States';
-import { money, relTime } from '../lib/format';
+import { money, moneyExact, relTime } from '../lib/format';
 import { usePhone } from '../lib/usePhone';
 import { UserPanel } from './UserPanel';
 
@@ -17,16 +17,18 @@ const FILTERS: { id: Filter; label: string; test: (u: AdminUser) => boolean }[] 
   { id: 'all', label: 'All', test: () => true },
   { id: 'admins', label: 'Admins', test: (u) => u.is_admin },
   { id: 'no-profile', label: 'No profile', test: (u) => !u.has_profile },
-  { id: 'over-budget', label: 'Budget used up', test: (u) => u.month_spend_usd >= u.monthly_budget_usd },
+  { id: 'over-budget', label: 'Budget used up', test: (u) => u.monthly_budget_usd > 0 && u.month_spend_usd >= u.monthly_budget_usd },
   { id: 'inactive', label: 'Inactive 30 days', test: (u) => !u.last_login_at || Date.now() - new Date(u.last_login_at).getTime() > 30 * 86_400_000 },
 ];
 
 function SpendBar({ u }: { u: AdminUser }) {
-  const pct = u.monthly_budget_usd > 0 ? Math.min(100, (u.month_spend_usd / u.monthly_budget_usd) * 100) : 100;
+  // A $0 budget turns AI off for the account: say so rather than draw a full bar.
+  if (!(u.monthly_budget_usd > 0)) return <span className="font-mono text-[11px] text-muted" title="A $0 budget: no scoring or AI drafts for this account">AI off</span>;
+  const pct = Math.min(100, (u.month_spend_usd / u.monthly_budget_usd) * 100);
   return (
     <div className="w-32">
       <div className="flex justify-between font-mono text-[11px]">
-        <span className={pct >= 100 ? 'text-bad' : 'text-text'}>{money(u.month_spend_usd)}</span>
+        <span className={pct >= 100 ? 'text-bad' : 'text-text'} title={moneyExact(u.month_spend_usd)}>{money(u.month_spend_usd)}</span>
         <span className="text-faint">{money(u.monthly_budget_usd)}</span>
       </div>
       <div className="mt-1 h-1 overflow-hidden rounded-full bg-surface-2">
@@ -61,7 +63,7 @@ export default function UsersPage() {
           {FILTERS.map((f) => (
             <button key={f.id} onClick={() => setFilter(f.id)} aria-pressed={filter === f.id}
               className={clsx('rounded-full border px-2.5 py-1 text-xs font-medium', filter === f.id ? 'border-accent/50 bg-accent/10 text-accent' : 'border-border text-muted hover:text-text')}>
-              {f.label} <span className="font-mono text-faint">{all.filter(f.test).length}</span>
+              {f.label} <span className={clsx('font-mono', filter !== f.id && 'text-faint')}>{all.filter(f.test).length}</span>
             </button>
           ))}
         </div>
@@ -83,7 +85,7 @@ export default function UsersPage() {
                   <span className="flex items-center gap-1.5">
                     <span className="truncate text-sm font-medium text-text">{u.name || u.email}</span>
                     {u.is_admin && <Badge variant="accent">admin</Badge>}
-                    <span className="ml-auto shrink-0 font-mono text-xs text-muted">{money(u.month_spend_usd)}</span>
+                    <span className="ml-auto shrink-0 font-mono text-xs text-muted" title={moneyExact(u.month_spend_usd)}>{money(u.month_spend_usd)}</span>
                   </span>
                   {u.name && <span className="block truncate text-xs text-faint">{u.email}</span>}
                   <span className="mt-0.5 block text-[11px] text-muted">
