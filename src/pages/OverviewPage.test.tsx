@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { overview, run, stubApi } from '../test/fixtures';
@@ -43,6 +43,28 @@ describe('OverviewPage', () => {
     expect(screen.getByText('Live test: 7 of 8 Ashby postings failed').closest('a')).toHaveAttribute('href', '/quality');
     expect(screen.getByText('2 older problem reports to read')).toBeInTheDocument();
     expect(screen.queryByText('Nothing right now.')).toBeNull();
+  });
+
+  it('shows many problem reports as one row, after the alerts that matter more', async () => {
+    const report = (n: number) => ({ id: 100 + n, key: `report:${n}`, level: 'normal', title: `New problem report #${n}`, detail: '', link: '/reports', opened_at: '2026-12-04T09:00:00Z', seen_at: '2026-12-04T10:05:00Z', resolved_at: null });
+    stubApi({
+      'GET /api/admin/overview': () => ({
+        ...overview({ reports_open: 14 }),
+        alerts: [
+          ...[18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 6, 7, 8, 5].map(report),
+          { id: 1, key: 'email-off', level: 'normal', title: 'Email is off', detail: '', link: '/email', opened_at: '2026-12-05T09:00:00Z', seen_at: '2026-12-05T09:00:00Z', resolved_at: null },
+          { id: 2, key: 'runs-stale', level: 'urgent', title: 'The pipeline has not run on time', detail: '', link: '/runs', opened_at: '2026-12-01T09:00:00Z', seen_at: '2026-12-01T09:00:00Z', resolved_at: null },
+        ],
+      }),
+    });
+    renderAdmin();
+    await screen.findByText('14 new problem reports');
+    expect(screen.queryByText(/New problem report #/)).toBeNull();
+    const rows = within(screen.getByRole('heading', { name: 'Needs attention' }).closest('section')!).getAllByRole('listitem');
+    expect(rows.map((r) => r.textContent?.replace(/\d+[a-z]+ ago|just now/, '').trim())).toEqual([
+      'The pipeline has not run on time', 'Email is off', '14 new problem reports',
+    ]);
+    expect(screen.getByText('14 new problem reports').closest('a')).toHaveAttribute('href', '/reports');
   });
 
   it('starts a run, and says when one is already going', async () => {
