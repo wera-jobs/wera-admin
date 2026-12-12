@@ -99,6 +99,18 @@ export function useTraffic(days: number) {
   });
 }
 
+/** Industry names by id (config/industries.yaml); they change only with a release. */
+export function useIndustryNames() {
+  const q = useQuery({
+    queryKey: ['industries'],
+    queryFn: () => api<{ industries: { id: string; label: string }[] }>('/api/admin/industries'),
+    staleTime: Infinity,
+  });
+  const names = new Map((q.data?.industries ?? []).map((i) => [i.id, i.label]));
+  // Until the names arrive (or on an older API), a readable form of the id.
+  return (id: string) => names.get(id) ?? (id.charAt(0).toUpperCase() + id.slice(1)).replace(/_/g, ' ');
+}
+
 export function useWantedCompanies() {
   return useQuery({ queryKey: ['companies', 'wanted'], queryFn: () => api<{ companies: WantedCompany[] }>('/api/admin/companies/wanted'), ...LIVE });
 }

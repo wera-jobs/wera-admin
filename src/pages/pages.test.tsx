@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { audit, company, content, run, stubApi } from '../test/fixtures';
@@ -37,17 +37,42 @@ describe('CompaniesPage', () => {
     expect(screen.queryByText('Jump Trading')).toBeNull();
   });
 
-  it('lists companies still waiting for a job board', async () => {
+  it('lists companies still waiting for a job board, 20 at a time, under the page title', async () => {
+    const wanted = (id: number, over: Record<string, unknown> = {}) => ({
+      id, name: `Waiting Co ${id}`, url: '', title: '', wanted_at: '2026-12-01T10:00:00Z', jobs: 1, checked_at: '2026-12-08T10:00:00Z', ...over,
+    });
     stubApi({
       'GET /api/admin/companies/wanted': () => ({ companies: [
-        { id: 7, name: 'Corner Bakery Labs', url: 'https://careers.example.com/1', title: 'Data Engineer', wanted_at: '2026-12-01T10:00:00Z', jobs: 2, checked_at: null },
+        wanted(7, { name: 'Corner Bakery Labs', url: 'https://careers.example.com/1', title: 'Data Engineer', jobs: 2, checked_at: null }),
+        ...Array.from({ length: 24 }, (_, i) => wanted(100 + i)),
       ] }),
     });
     renderAdmin('/companies');
-    const section = await screen.findByRole('region', { name: 'Companies without a job board' });
+    const heading = await screen.findByRole('heading', { name: 'Waiting for a job board (25)' });
+    const section = heading.closest('section')!;
     expect(section).toHaveTextContent('Corner Bakery Labs');
     expect(section).toHaveTextContent('2 jobs added, latest "Data Engineer"');
     expect(section).toHaveTextContent('looked not yet');
+    expect(section.querySelectorAll('li')).toHaveLength(20);
+    await userEvent.click(within(section).getByRole('button', { name: 'Show more (5 left)' }));
+    expect(section.querySelectorAll('li')).toHaveLength(25);
+    // The section is a card on the Companies page: one h1, and the tab keeps the page's name.
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(document.title).toMatch(/^Companies/);
+  });
+
+  it('names industries and marks companies that are switched off', async () => {
+    stubApi({
+      'GET /api/admin/industries': () => ({ industries: [{ id: 'trading', label: 'Trading & Quant' }] }),
+      'GET /api/admin/companies': () => ({ companies: [company(), company({ id: 3, name: 'Paused Co', industry: 'real_estate', enabled: false, jobs_open: 0 })] }),
+    });
+    renderAdmin('/companies');
+    expect(await screen.findByText('Trading & Quant')).toBeInTheDocument();
+    expect(screen.getByText('Real estate')).toBeInTheDocument(); // not in the list: a readable form of the id
+    expect(within(screen.getByText('Paused Co').closest('td')!).getByText('off')).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Search companies'), 'quant');
+    expect(screen.queryByText('Paused Co')).toBeNull();
+    expect(screen.getByText('Jump Trading')).toBeInTheDocument();
   });
 });
 
