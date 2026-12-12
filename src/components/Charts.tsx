@@ -9,21 +9,37 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { longDate, shortDay } from '../lib/chartDates';
 import { compact, money } from '../lib/format';
 import type { DayCount, RequestDay, TrafficDay, UsageDay } from '../api/types';
 
 const AXIS_TICK = {
   fill: 'var(--color-faint)',
   fontSize: 10,
-  fontFamily: '"Geist Mono", monospace',
+  // The loaded font is "Geist Mono Variable": --font-mono names it.
+  fontFamily: 'var(--font-mono)',
 } as const;
 
-/** Series colors for the stacked token chart, also used by its legend. */
+/** Series colors for the stacked token chart, also used by its legend. Green is kept for "ok". */
 const TOKEN_SERIES: [string, string][] = [
   ['cached input', 'var(--color-accent-2)'],
   ['uncached input', 'var(--color-series-dim)'],
-  ['output', 'var(--color-good)'],
+  ['output', 'var(--color-accent)'],
 ];
+
+/** The series of a chart with more than one, named beside their colors. */
+function Legend({ series }: { series: [string, string][] }) {
+  return (
+    <div className="mb-1 flex flex-wrap gap-3 px-1">
+      {series.map(([name, color]) => (
+        <span key={name} className="flex items-center gap-1.5 text-[11px] text-muted">
+          <span className="size-2 rounded-full" style={{ background: color }} aria-hidden />
+          {name}
+        </span>
+      ))}
+    </div>
+  );
+}
 
 interface TipEntry {
   name?: string | number;
@@ -46,7 +62,7 @@ function ChartTip({
   if (!active || !payload || payload.length === 0) return null;
   return (
     <div className="rounded-lg border border-border bg-surface px-3 py-2 shadow-xl">
-      <div className="font-mono text-[10px] text-faint">{label}</div>
+      <div className="font-mono text-[10px] text-muted">{label == null ? '' : longDate(String(label))}</div>
       <div className="mt-1 space-y-0.5">
         {payload.map((p, i) => (
           <div key={i} className="flex items-center gap-2 text-xs">
@@ -62,17 +78,12 @@ function ChartTip({
   );
 }
 
-/** "10-07" for a day, "10-07 14:00" for a timestamp (one bar per run). */
-function shortDay(day: string): string {
-  return day.slice(5, 16).replace('T', ' ');
-}
-
 /** New jobs per day, or per run when the labels are timestamps. */
 export function NewJobsChart({ data }: { data: DayCount[] }) {
   return (
     <div className="h-56 w-full">
       <ResponsiveContainer>
-        <BarChart data={data} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
+        <BarChart data={data} margin={{ top: 8, right: 32, left: -8, bottom: 0 }}>
           <CartesianGrid stroke="var(--color-grid)" vertical={false} />
           <XAxis
             dataKey="day"
@@ -104,14 +115,7 @@ export function TokensChart({ data }: { data: UsageDay[] }) {
   }));
   return (
     <>
-      <div className="mb-1 flex flex-wrap gap-3 px-1">
-        {TOKEN_SERIES.map(([name, color]) => (
-          <span key={name} className="flex items-center gap-1.5 text-[11px] text-faint">
-            <span className="size-1.5 rounded-full" style={{ background: color }} />
-            {name}
-          </span>
-        ))}
-      </div>
+      <Legend series={TOKEN_SERIES} />
       <div className="h-56 w-full">
       <ResponsiveContainer>
         <BarChart data={rows} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
@@ -136,7 +140,7 @@ export function TokensChart({ data }: { data: UsageDay[] }) {
           />
           <Bar dataKey="cached input" stackId="t" fill="var(--color-accent-2)" maxBarSize={28} />
           <Bar dataKey="uncached input" stackId="t" fill="var(--color-series-dim)" maxBarSize={28} />
-          <Bar dataKey="output" stackId="t" fill="var(--color-good)" radius={[3, 3, 0, 0]} maxBarSize={28} />
+          <Bar dataKey="output" stackId="t" fill="var(--color-accent)" radius={[3, 3, 0, 0]} maxBarSize={28} />
         </BarChart>
       </ResponsiveContainer>
       </div>
@@ -149,7 +153,7 @@ export function CostChart({ data }: { data: UsageDay[] }) {
   return (
     <div className="h-56 w-full">
       <ResponsiveContainer>
-        <AreaChart data={data} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
+        <AreaChart data={data} margin={{ top: 8, right: 24, left: 0, bottom: 0 }}>
           <defs>
             <linearGradient id="costFill" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="var(--color-accent)" stopOpacity={0.25} />
@@ -192,39 +196,55 @@ export function CostChart({ data }: { data: UsageDay[] }) {
   );
 }
 
+const TRAFFIC_SERIES: [string, string][] = [
+  ['visitors', 'var(--color-accent)'],
+  ['page views', 'var(--color-accent-2)'],
+];
+
 /** Visitors and page views per day. */
 export function TrafficChart({ data }: { data: TrafficDay[] }) {
   return (
-    <div className="h-56 w-full">
-      <ResponsiveContainer>
-        <AreaChart data={data} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
-          <CartesianGrid stroke="var(--color-grid)" vertical={false} />
-          <XAxis dataKey="day" tickFormatter={shortDay} tick={AXIS_TICK} tickLine={false} axisLine={false} minTickGap={16} />
-          <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} width={56} tickFormatter={(v: number) => compact(v)} allowDecimals={false} />
-          <Tooltip cursor={{ stroke: 'var(--color-border)' }} content={<ChartTip format={(v) => compact(v)} />} />
-          <Area type="monotone" dataKey="pageviews" name="page views" stroke="var(--color-accent-2)" fill="var(--color-accent-2)" fillOpacity={0.12} strokeWidth={2} />
-          <Area type="monotone" dataKey="visitors" name="visitors" stroke="var(--color-accent)" fill="var(--color-accent)" fillOpacity={0.18} strokeWidth={2} />
-        </AreaChart>
-      </ResponsiveContainer>
-    </div>
+    <>
+      <Legend series={TRAFFIC_SERIES} />
+      <div className="h-56 w-full">
+        <ResponsiveContainer>
+          <AreaChart data={data} margin={{ top: 8, right: 24, left: -8, bottom: 0 }}>
+            <CartesianGrid stroke="var(--color-grid)" vertical={false} />
+            <XAxis dataKey="day" tickFormatter={shortDay} tick={AXIS_TICK} tickLine={false} axisLine={false} minTickGap={16} />
+            <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} width={56} tickFormatter={(v: number) => compact(v)} allowDecimals={false} />
+            <Tooltip cursor={{ stroke: 'var(--color-border)' }} content={<ChartTip format={(v) => compact(v)} />} />
+            <Area type="monotone" dataKey="pageviews" name="page views" stroke="var(--color-accent-2)" fill="var(--color-accent-2)" fillOpacity={0.12} strokeWidth={2} />
+            <Area type="monotone" dataKey="visitors" name="visitors" stroke="var(--color-accent)" fill="var(--color-accent)" fillOpacity={0.18} strokeWidth={2} />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
+    </>
   );
 }
+
+const REQUEST_SERIES: [string, string][] = [
+  ['answered', 'var(--color-accent-2)'],
+  ['server errors', 'var(--color-bad)'],
+];
 
 /** API requests per day, server errors on top. */
 export function RequestsChart({ data }: { data: RequestDay[] }) {
   const rows = data.map((d) => ({ day: d.day, ok: d.requests - d.errors_5xx, errors: d.errors_5xx }));
   return (
-    <div className="h-56 w-full">
-      <ResponsiveContainer>
-        <BarChart data={rows} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
-          <CartesianGrid stroke="var(--color-grid)" vertical={false} />
-          <XAxis dataKey="day" tickFormatter={shortDay} tick={AXIS_TICK} tickLine={false} axisLine={false} minTickGap={16} />
-          <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} width={56} tickFormatter={(v: number) => compact(v)} allowDecimals={false} />
-          <Tooltip cursor={{ fill: 'var(--color-cursor)' }} content={<ChartTip format={(v) => compact(v)} />} />
-          <Bar dataKey="ok" name="answered" stackId="r" fill="var(--color-accent-2)" maxBarSize={28} />
-          <Bar dataKey="errors" name="server errors" stackId="r" fill="var(--color-bad)" radius={[3, 3, 0, 0]} maxBarSize={28} />
-        </BarChart>
-      </ResponsiveContainer>
-    </div>
+    <>
+      <Legend series={REQUEST_SERIES} />
+      <div className="h-56 w-full">
+        <ResponsiveContainer>
+          <BarChart data={rows} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
+            <CartesianGrid stroke="var(--color-grid)" vertical={false} />
+            <XAxis dataKey="day" tickFormatter={shortDay} tick={AXIS_TICK} tickLine={false} axisLine={false} minTickGap={16} />
+            <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} width={56} tickFormatter={(v: number) => compact(v)} allowDecimals={false} />
+            <Tooltip cursor={{ fill: 'var(--color-cursor)' }} content={<ChartTip format={(v) => compact(v)} />} />
+            <Bar dataKey="ok" name="answered" stackId="r" fill="var(--color-accent-2)" maxBarSize={28} />
+            <Bar dataKey="errors" name="server errors" stackId="r" fill="var(--color-bad)" radius={[3, 3, 0, 0]} maxBarSize={28} />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+    </>
   );
 }
