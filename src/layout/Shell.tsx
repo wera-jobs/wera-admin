@@ -33,8 +33,8 @@ function Versions() {
   const health = useHealth();
   return (
     <span className="flex items-center gap-2 truncate font-mono" title={`admin ${__APP_COMMIT__} · api ${health.data?.commit ?? '?'}`}>
-      <span className={clsx('inline-block size-2 shrink-0 rounded-full', health.data ? 'bg-good' : health.isError ? 'bg-bad' : 'bg-warn')}
-        aria-label={health.data ? 'API healthy' : 'API unreachable'} />
+      <span role="img" className={clsx('inline-block size-2 shrink-0 rounded-full', health.data ? 'bg-good' : health.isError ? 'bg-bad' : 'bg-warn')}
+        aria-label={health.data ? 'API healthy' : health.isError ? 'API unreachable' : 'Checking the API'} />
       v{__APP_VERSION__}{health.data && <> · api {health.data.version}</>}
     </span>
   );

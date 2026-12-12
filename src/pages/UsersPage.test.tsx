@@ -30,6 +30,29 @@ describe('UsersPage', () => {
     expect(screen.getByText('Cy')).toBeInTheDocument();
   });
 
+  it('moves focus into the account dialog, keeps Tab inside, and gives it back on close', async () => {
+    stubApi();
+    renderAdmin('/users');
+    const opener = within((await screen.findByText('Ada')).closest('tr')!).getByRole('button');
+    opener.focus();
+    await userEvent.keyboard('{Enter}');
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveFocus();
+    expect(document.body.style.overflow).toBe('hidden');
+    await screen.findByLabelText('Name'); // the account has loaded
+    const inside = () => dialog.contains(document.activeElement);
+    for (let i = 0; i < 12; i++) {
+      await userEvent.tab();
+      expect(inside()).toBe(true);
+    }
+    await userEvent.tab({ shift: true });
+    expect(inside()).toBe(true);
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(opener).toHaveFocus();
+    expect(document.body.style.overflow).toBe('');
+  });
+
   it('changes a budget and the admin role', async () => {
     let patched: Record<string, unknown> = {};
     stubApi({
