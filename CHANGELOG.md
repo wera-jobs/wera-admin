@@ -1,5 +1,32 @@
 # Changelog
 
+## [0.9.0](https://github.com/wera-jobs/wera-admin/compare/wera-admin-v0.8.1...wera-admin-v0.9.0) (2026-12-12)
+
+
+### Features
+
+* admin console review: email preview, light default, contrast, charts, alerts ([b5596e6](https://github.com/wera-jobs/wera-admin/commit/b5596e6d0c1174a0c641d3b2b724be28e5bcb9c3))
+* **layout:** put the theme toggle in the top bar, and open in light mode ([29a5c78](https://github.com/wera-jobs/wera-admin/commit/29a5c78870d1d4258e8ab925656c219b89ecfac8)), closes [#104](https://github.com/wera-jobs/wera-admin/issues/104)
+
+
+### Bug Fixes
+
+* **a11y:** focus and scroll lock for the account dialog, roles for status marks ([da2557a](https://github.com/wera-jobs/wera-admin/commit/da2557a5f3b0d727945e6b8331430b6a6a054935)), closes [#112](https://github.com/wera-jobs/wera-admin/issues/112)
+* **alerts:** show many problem reports as one row, most urgent alerts first ([b777527](https://github.com/wera-jobs/wera-admin/commit/b7775275d1d8c39ef8204354822595720d31637f)), closes [#108](https://github.com/wera-jobs/wera-admin/issues/108)
+* **charts:** keep day labels apart and the last one whole on every chart ([3d454f3](https://github.com/wera-jobs/wera-admin/commit/3d454f3583b8816b195814d286b8d26f93aa55c7))
+* **charts:** use the console's mono font, local dates, legends ([0eb5ea7](https://github.com/wera-jobs/wera-admin/commit/0eb5ea7247698ad26d111d067e893e87e9d0ce54)), closes [#110](https://github.com/wera-jobs/wera-admin/issues/110)
+* **companies:** a search placeholder that fits a phone ([c95354b](https://github.com/wera-jobs/wera-admin/commit/c95354b9eddf9ea17666d9504984b7bf3b7e2eb3))
+* **companies:** keep the page's tab title, name industries, page the waiting list ([8de070a](https://github.com/wera-jobs/wera-admin/commit/8de070a25ce44cdd2cd9d0882c93efc1ed6ef43d)), closes [#106](https://github.com/wera-jobs/wera-admin/issues/106)
+* **deps:** bump the production group with 2 updates ([2b35141](https://github.com/wera-jobs/wera-admin/commit/2b35141d38a80b49bd51d0c56d482ef8a4628f93))
+* **deps:** bump the production group with 2 updates ([dc0bfdc](https://github.com/wera-jobs/wera-admin/commit/dc0bfdce533a5a509c71739821c1c017729bade9))
+* **email:** show template previews without a white flash ([6b688fb](https://github.com/wera-jobs/wera-admin/commit/6b688fbe5e34b5041e9e7c7581844806de5dc93a)), closes [#103](https://github.com/wera-jobs/wera-admin/issues/103)
+* **email:** show the preview in the console's theme, with a light/dark switch ([5fdabdb](https://github.com/wera-jobs/wera-admin/commit/5fdabdb8742eced6bd96b0b65f662f5794d89877))
+* **format:** show money in dollars and cents ([1004665](https://github.com/wera-jobs/wera-admin/commit/1004665731859d9ec654a0c7300f802069fe7ab1)), closes [#109](https://github.com/wera-jobs/wera-admin/issues/109)
+* **runs:** put each run's date over its time so the axis fits a phone ([e54f8e2](https://github.com/wera-jobs/wera-admin/commit/e54f8e245159ca919fc29acffaa133695f892e06))
+* **runs:** read long runs in hours, date each run, refresh fast during a run ([9bf4ef7](https://github.com/wera-jobs/wera-admin/commit/9bf4ef7dcda10c26c6a0e480cabad5963bcc3532)), closes [#107](https://github.com/wera-jobs/wera-admin/issues/107)
+* **theme:** meet 4.5:1 contrast for small text in both themes ([9a61ee4](https://github.com/wera-jobs/wera-admin/commit/9a61ee44606408d7852af3e6c3b75bb95e7c522e)), closes [#105](https://github.com/wera-jobs/wera-admin/issues/105)
+* **ui:** one period picker, name Usage's periods, show $0 budgets as AI off ([885994c](https://github.com/wera-jobs/wera-admin/commit/885994c48c127b4cfacd246f23a1fff534f97392)), closes [#111](https://github.com/wera-jobs/wera-admin/issues/111)
+
 ## [0.8.1](https://github.com/wera-jobs/wera-admin/compare/wera-admin-v0.8.0...wera-admin-v0.8.1) (2026-12-05)
 
 
