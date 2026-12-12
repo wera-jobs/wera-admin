@@ -19,6 +19,9 @@ const AXIS_TICK = {
   // The loaded font is "Geist Mono Variable": --font-mono names it.
   fontFamily: 'var(--font-mono)',
 } as const;
+// Recharts measures tick labels without their font family, in the
+// narrower body font, so axes keep a minTickGap of 16 or more to stop
+// mono labels from running into each other.
 
 /** Series colors for the stacked token chart, also used by its legend. Green is kept for "ok". */
 const TOKEN_SERIES: [string, string][] = [
@@ -131,7 +134,7 @@ export function TokensChart({ data }: { data: UsageDay[] }) {
       <Legend series={TOKEN_SERIES} />
       <div className="h-56 w-full">
       <ResponsiveContainer>
-        <BarChart data={rows} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
+        <BarChart data={rows} margin={{ top: 8, right: 24, left: -8, bottom: 0 }}>
           <CartesianGrid stroke="var(--color-grid)" vertical={false} />
           <XAxis
             dataKey="day"
@@ -139,6 +142,7 @@ export function TokensChart({ data }: { data: UsageDay[] }) {
             tick={AXIS_TICK}
             tickLine={false}
             axisLine={false}
+            minTickGap={16}
           />
           <YAxis
             tick={AXIS_TICK}
@@ -248,7 +252,7 @@ export function RequestsChart({ data }: { data: RequestDay[] }) {
       <Legend series={REQUEST_SERIES} />
       <div className="h-56 w-full">
         <ResponsiveContainer>
-          <BarChart data={rows} margin={{ top: 8, right: 8, left: -8, bottom: 0 }}>
+          <BarChart data={rows} margin={{ top: 8, right: 24, left: -8, bottom: 0 }}>
             <CartesianGrid stroke="var(--color-grid)" vertical={false} />
             <XAxis dataKey="day" tickFormatter={shortDay} tick={AXIS_TICK} tickLine={false} axisLine={false} minTickGap={16} />
             <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} width={56} tickFormatter={(v: number) => compact(v)} allowDecimals={false} />
