@@ -33,7 +33,7 @@ export default function CompaniesPage() {
       <div className="flex flex-wrap items-center gap-3">
         <label className="relative min-w-60 flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-faint" />
-          <input value={q} onChange={(e) => { setQ(e.target.value); setShown(PAGE); }} placeholder="Search name, job board or industry" aria-label="Search companies"
+          <input value={q} onChange={(e) => { setQ(e.target.value); setShown(PAGE); }} placeholder="Search companies" title="By name, job board or industry" aria-label="Search companies by name, job board or industry"
             className="w-full rounded-lg border border-border bg-surface py-2 pr-3 pl-9 text-sm placeholder:text-faint focus:border-accent/60 focus:outline-none" />
         </label>
         <label className="flex items-center gap-2 text-xs text-muted">

@@ -108,7 +108,7 @@ describe('CompaniesPage', () => {
     expect(await screen.findByText('Trading & Quant')).toBeInTheDocument();
     expect(screen.getByText('Real estate')).toBeInTheDocument(); // not in the list: a readable form of the id
     expect(within(screen.getByText('Paused Co').closest('td')!).getByText('off')).toBeInTheDocument();
-    await userEvent.type(screen.getByLabelText('Search companies'), 'quant');
+    await userEvent.type(screen.getByLabelText('Search companies by name, job board or industry'), 'quant');
     expect(screen.queryByText('Paused Co')).toBeNull();
     expect(screen.getByText('Jump Trading')).toBeInTheDocument();
   });
