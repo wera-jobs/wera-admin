@@ -61,7 +61,7 @@ export default function UsersPage() {
           {FILTERS.map((f) => (
             <button key={f.id} onClick={() => setFilter(f.id)} aria-pressed={filter === f.id}
               className={clsx('rounded-full border px-2.5 py-1 text-xs font-medium', filter === f.id ? 'border-accent/50 bg-accent/10 text-accent' : 'border-border text-muted hover:text-text')}>
-              {f.label} <span className="font-mono text-faint">{all.filter(f.test).length}</span>
+              {f.label} <span className={clsx('font-mono', filter !== f.id && 'text-faint')}>{all.filter(f.test).length}</span>
             </button>
           ))}
         </div>
