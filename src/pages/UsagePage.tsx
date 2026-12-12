@@ -4,7 +4,7 @@ import { CostChart, TokensChart } from '../components/Charts';
 import { Card, PageHeader, Th } from '../components/Page';
 import { ErrorState, Skeleton } from '../components/States';
 import { StatTile } from '../components/StatTile';
-import { compact, money, pct } from '../lib/format';
+import { compact, money, moneyExact, pct } from '../lib/format';
 
 /** What the AI costs: per day, in total, and per user this month. */
 export default function UsagePage() {
@@ -41,7 +41,7 @@ export default function UsagePage() {
                     return (
                       <tr key={u.id} className="border-b border-border/50">
                         <td className="py-2 pr-3 font-sans text-text">{u.name || u.email}</td>
-                        <td className="py-2 pr-3 text-right text-text">{money(u.month_spend_usd)}</td>
+                        <td className="py-2 pr-3 text-right text-text" title={moneyExact(u.month_spend_usd)}>{money(u.month_spend_usd)}</td>
                         <td className="py-2 pr-3 text-right text-muted">{money(u.monthly_budget_usd)}</td>
                         <td className={used >= 100 ? 'py-2 pr-3 text-right text-bad' : 'py-2 pr-3 text-right text-muted'}>{pct(used, 0)}</td>
                       </tr>

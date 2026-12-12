@@ -9,7 +9,7 @@ import { RunStatus } from '../components/RunStatus';
 import { ErrorState, SkeletonRows } from '../components/States';
 import { StatTile } from '../components/StatTile';
 import type { AlertLevel } from '../api/types';
-import { money, relTime } from '../lib/format';
+import { money, moneyExact, relTime } from '../lib/format';
 import { spendPercent } from '../lib/spend';
 
 /** The state of the whole service, and what needs an admin's attention. */
@@ -53,7 +53,7 @@ export default function OverviewPage() {
       <div className="grid gap-3 lg:grid-cols-3">
         <Card title="AI spend this month">
           <div className="flex items-baseline justify-between">
-            <span className="font-mono text-2xl font-semibold text-text">{money(o.month_spend_usd)}</span>
+            <span className="font-mono text-2xl font-semibold text-text" title={moneyExact(o.month_spend_usd)}>{money(o.month_spend_usd)}</span>
             {cap > 0 && <span className="text-xs text-muted">of {money(cap)} cap</span>}
           </div>
           {cap > 0 && (
