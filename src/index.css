@@ -26,6 +26,10 @@
   --color-glow: rgb(255 122 89 / 0.06);
   --color-shimmer: rgb(255 255 255 / 0.04);
 
+  /* The email templates' page background (wera internal/mail layout.html),
+     behind the email preview so it never shows a white box. */
+  --color-email: #111214;
+
   --radius-card: 14px;
 }
 
@@ -54,6 +58,7 @@
   --color-series-dim: #B4C0E6;
   --color-glow: rgb(217 101 63 / 0.06);
   --color-shimmer: rgb(29 31 36 / 0.045);
+  --color-email: #F4F2EE;
   --shadow-card: 0 1px 2px rgb(29 31 36 / 0.04), 0 2px 8px -2px rgb(29 31 36 / 0.06);
   --shadow-card-hover: 0 2px 4px rgb(29 31 36 / 0.05), 0 12px 24px -10px rgb(29 31 36 / 0.14);
 }

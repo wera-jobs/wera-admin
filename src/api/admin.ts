@@ -1,5 +1,5 @@
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api } from './client';
+import { api, apiText } from './client';
 import type {
   AdminAlert, PushInfo, PushLevel,
   AdminUser, AuditEntry, Company, ContentItem, ProblemReport, ContentKind, ContentStatus, EmailOverview, OverviewResponse, Run, Traffic, Usage, UserChange, WantedCompany,
@@ -156,6 +156,24 @@ export function useDeleteContent() {
 
 export function useEmail() {
   return useQuery({ queryKey: ['email'], queryFn: () => api<EmailOverview>('/api/admin/email'), ...LIVE });
+}
+
+/**
+ * A template filled with sample data (the digest uses the admin's own
+ * matches), as HTML or plain text. Kept for a few minutes, so switching
+ * templates shows the cached one at once.
+ */
+export function emailPreviewQuery(name: string, format: 'html' | 'text') {
+  return {
+    queryKey: ['email-preview', name, format] as const,
+    queryFn: () => apiText(`/api/admin/email/preview/${encodeURIComponent(name)}${format === 'text' ? '?format=text' : ''}`),
+    staleTime: 5 * 60_000,
+  };
+}
+
+export function useEmailPreview(name: string, format: 'html' | 'text', enabled = true) {
+  // The last preview stays on screen until the next one is here.
+  return useQuery({ ...emailPreviewQuery(name, format), enabled, placeholderData: keepPreviousData });
 }
 
 export function useSendTestEmail() {

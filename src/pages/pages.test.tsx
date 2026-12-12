@@ -81,18 +81,34 @@ describe('ContentPage', () => {
 describe('EmailPage', () => {
   it('previews templates and sends a test when email is on', async () => {
     let to = '';
+    const previews: string[] = [];
+    const preview = (_i: RequestInit | undefined, url: URL) => {
+      previews.push(url.pathname + url.search);
+      const name = url.pathname.split('/').pop()!;
+      return url.searchParams.get('format') === 'text'
+        ? new Response(`Subject: ${name} subject\n\n${name} as text`, { headers: { 'Content-Type': 'text/plain' } })
+        : new Response(`<html><head></head><body><p>${name} email</p></body></html>`, { headers: { 'Content-Type': 'text/html' } });
+    };
     stubApi({
       'GET /api/admin/email': () => ({
         config: { enabled: true, provider: 'smtp', from: 'Wera <hi@wera.example>', public_url: 'https://wera.example' },
         templates: ['verify', 'digest'],
         outbox: [{ id: 1, to: 'ada@example.com', tag: 'digest', subject: 'Your matches', status: 'failed', attempts: 3, last_error: '550 mailbox full', created_at: '2026-10-13T00:00:00Z', sent_at: null }],
       }),
+      'GET /api/admin/email/preview/verify': preview,
+      'GET /api/admin/email/preview/digest': preview,
       'POST /api/admin/email/test': (init) => ((to = jsonBody<{ to: string }>(init).to), { queued_to: 'me@example.com' }),
     });
     renderAdmin('/email');
-    expect(await screen.findByTitle('Confirm email email preview')).toHaveAttribute('src', '/api/admin/email/preview/verify');
+    const frame = await screen.findByTitle('Confirm email email preview');
+    expect(frame).toHaveAttribute('sandbox', '');
+    expect(frame.getAttribute('srcdoc')).toContain('verify email');
+    // Every template is fetched up front, so switching shows it at once.
+    await waitFor(() => expect(previews).toEqual(expect.arrayContaining(['/api/admin/email/preview/verify', '/api/admin/email/preview/digest'])));
     await userEvent.click(screen.getByRole('button', { name: 'Daily digest' }));
-    expect(screen.getByTitle('Daily digest email preview')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getAllByTitle('Daily digest email preview').some((f) => f.getAttribute('srcdoc')?.includes('digest email'))).toBe(true));
+    await userEvent.click(screen.getByRole('button', { name: 'Text' }));
+    expect(await screen.findByText(/digest as text/)).toBeInTheDocument();
     expect(screen.getByText('550 mailbox full')).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText('Test recipient'), 'me@example.com');
     await userEvent.click(screen.getByRole('button', { name: /Send test/ }));

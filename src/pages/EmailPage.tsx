@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { Monitor, Send, Smartphone } from 'lucide-react';
-import { useEmail, useSendTestEmail } from '../api/admin';
+import { emailPreviewQuery, useEmail, useEmailPreview, useSendTestEmail } from '../api/admin';
 import { errorMessage } from '../api/client';
+import { EmailFrame } from '../components/EmailFrame';
 import { Card, PageHeader } from '../components/Page';
 import { ErrorState } from '../components/States';
 import { relTime } from '../lib/format';
@@ -34,19 +36,18 @@ function TestForm() {
 }
 
 function Preview({ templates }: { templates: string[] }) {
+  const qc = useQueryClient();
   const [name, setName] = useState(templates[0] ?? 'verify');
   const [width, setWidth] = useState<'desktop' | 'phone'>('desktop');
   const [format, setFormat] = useState<'html' | 'text'>('html');
-  const [text, setText] = useState('');
+  const html = useEmailPreview(name, 'html', format === 'html');
+  const text = useEmailPreview(name, 'text', format === 'text');
+  // Fetch every template once, so switching shows it at once.
   useEffect(() => {
-    if (format !== 'text') return;
-    let live = true;
-    fetch(`/api/admin/email/preview/${name}?format=text`, { credentials: 'same-origin' })
-      .then((r) => r.text())
-      .then((t) => live && setText(t))
-      .catch(() => live && setText('Could not load the text version.'));
-    return () => { live = false; };
-  }, [name, format]);
+    for (const t of templates) void qc.prefetchQuery(emailPreviewQuery(t, 'html'));
+  }, [qc, templates]);
+  const shown = format === 'html' ? html : text;
+  const label = LABEL[name] ?? name;
   return (
     <Card title="Templates">
       <div className="flex flex-wrap items-center gap-1.5">
@@ -61,17 +62,20 @@ function Preview({ templates }: { templates: string[] }) {
             <button key={f} type="button" onClick={() => setFormat(f)} aria-pressed={format === f}
               className={clsx('rounded-md px-2 py-1 text-[11px] font-medium', format === f ? 'bg-surface-2 text-text' : 'text-muted')}>{f === 'html' ? 'HTML' : 'Text'}</button>
           ))}
-          <button type="button" onClick={() => setWidth('desktop')} aria-label="Desktop width" className={clsx('rounded-md p-1', width === 'desktop' ? 'text-accent' : 'text-faint')}><Monitor className="size-4" /></button>
-          <button type="button" onClick={() => setWidth('phone')} aria-label="Phone width" className={clsx('rounded-md p-1', width === 'phone' ? 'text-accent' : 'text-faint')}><Smartphone className="size-4" /></button>
+          <button type="button" onClick={() => setWidth('desktop')} aria-label="Desktop width" aria-pressed={width === 'desktop'} className={clsx('rounded-md p-1', width === 'desktop' ? 'text-accent' : 'text-muted')}><Monitor className="size-4" /></button>
+          <button type="button" onClick={() => setWidth('phone')} aria-label="Phone width" aria-pressed={width === 'phone'} className={clsx('rounded-md p-1', width === 'phone' ? 'text-accent' : 'text-muted')}><Smartphone className="size-4" /></button>
         </span>
       </div>
-      <div className="mt-3 flex justify-center overflow-hidden rounded-lg border border-border bg-[#f4f2ee]">
-        {format === 'html' ? (
-          // Sandboxed: the email cannot run scripts or reach the console.
-          <iframe key={name} title={`${LABEL[name] ?? name} email preview`} src={`/api/admin/email/preview/${name}`} sandbox=""
-            className={clsx('h-[640px] border-0 bg-white transition-[width] duration-200', width === 'phone' ? 'w-[390px]' : 'w-full')} />
+      {/* The email's own background, in the console's theme: never a white box. */}
+      <div className="mt-3 flex h-[640px] justify-center overflow-hidden rounded-lg border border-border bg-email">
+        {shown.isError && shown.data == null ? (
+          <p className="self-center text-xs text-muted">Could not load the preview: {errorMessage(shown.error)}</p>
+        ) : format === 'html' ? (
+          <div className={clsx('h-full transition-[width] duration-200', width === 'phone' ? 'w-[390px]' : 'w-full')}>
+            {html.data != null && <EmailFrame html={html.data} title={`${label} email preview`} />}
+          </div>
         ) : (
-          <pre className="h-[640px] w-full overflow-auto bg-surface p-4 font-mono text-xs whitespace-pre-wrap text-text">{text}</pre>
+          <pre className="h-full w-full overflow-auto bg-surface p-4 font-mono text-xs whitespace-pre-wrap text-text">{text.data}</pre>
         )}
       </div>
       <p className="mt-2 text-[11px] text-faint">The digest preview uses your own matches from the last week when there are any.</p>
