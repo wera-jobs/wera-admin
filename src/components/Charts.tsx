@@ -9,7 +9,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { longDate, shortDay } from '../lib/chartDates';
+import { longDate, runLines, shortDay } from '../lib/chartDates';
 import { compact, money } from '../lib/format';
 import type { DayCount, RequestDay, TrafficDay, UsageDay } from '../api/types';
 
@@ -79,19 +79,32 @@ function ChartTip({
 }
 
 /** New jobs per day, or per run when the labels are timestamps. */
+/** A run's start on the axis: the date over the time, so labels stay narrow on a phone. */
+function RunTick({ x, y, payload }: { x?: number; y?: number; payload?: { value: string } }) {
+  const [day, time] = runLines(payload?.value ?? '');
+  return (
+    <text x={x} y={y} textAnchor="middle" fill={AXIS_TICK.fill} fontSize={AXIS_TICK.fontSize} fontFamily={AXIS_TICK.fontFamily}>
+      <tspan x={x} dy="0.9em">{day}</tspan>
+      <tspan x={x} dy="1.25em">{time}</tspan>
+    </text>
+  );
+}
+
 export function NewJobsChart({ data }: { data: DayCount[] }) {
   return (
     <div className="h-56 w-full">
       <ResponsiveContainer>
-        <BarChart data={data} margin={{ top: 8, right: 32, left: -8, bottom: 0 }}>
+        <BarChart data={data} margin={{ top: 8, right: 16, left: -8, bottom: 0 }}>
           <CartesianGrid stroke="var(--color-grid)" vertical={false} />
           <XAxis
             dataKey="day"
-            tickFormatter={shortDay}
-            tick={AXIS_TICK}
+            // Measured by its wider line ("Oct 10"); drawn by RunTick.
+            tickFormatter={(v: string) => runLines(v)[0]}
+            tick={<RunTick />}
+            height={36}
             tickLine={false}
             axisLine={false}
-            minTickGap={16}
+            minTickGap={20}
           />
           <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} width={56} tickFormatter={(v: number) => compact(v)} allowDecimals={false} />
           <Tooltip

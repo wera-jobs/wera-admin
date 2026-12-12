@@ -19,3 +19,12 @@ export function longDate(s: string): string {
   const d = new Date(s);
   return Number.isNaN(d.getTime()) ? s : RUN_LONG.format(d);
 }
+
+const RUN_DAY = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
+const RUN_TIME = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+
+/** A run's start as two short lines for a narrow axis: ["Oct 9", "05:33"]. */
+export function runLines(s: string): [string, string] {
+  const d = new Date(s);
+  return Number.isNaN(d.getTime()) ? [s, ''] : [RUN_DAY.format(d), RUN_TIME.format(d)];
+}
