@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import clsx from 'clsx';
-import { Monitor, Moon, Sun } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 
 export type ThemePref = 'system' | 'light' | 'dark';
 export type Theme = 'light' | 'dark';
@@ -12,9 +12,9 @@ function readPref(): ThemePref {
     const v = localStorage.getItem(KEY);
     if (v === 'light' || v === 'dark' || v === 'system') return v;
   } catch {
-    // storage blocked: fall back to the system theme
+    // storage blocked: use the default
   }
-  return 'system';
+  return 'light';
 }
 
 function systemTheme(): Theme {
@@ -29,10 +29,14 @@ function reducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-/** Sets data-theme on <html>; index.html does the same before first paint. */
+/** The page background of each theme, for the browser and app bars (index.css). */
+const BAR: Record<Theme, string> = { light: '#F7F6F2', dark: '#0A0B0F' };
+
+/** Sets data-theme on <html>; theme-init.js does the same before first paint. */
 function paint(theme: Theme) {
   document.documentElement.dataset.theme = theme;
   document.documentElement.style.background = ''; // drop the pre-paint color
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', BAR[theme]);
 }
 
 /**
@@ -140,35 +144,5 @@ export function ThemeToggle({ className }: { className?: string }) {
       />
       </span>
     </button>
-  );
-}
-
-const CHOICES: { pref: ThemePref; label: string; Icon: typeof Sun }[] = [
-  { pref: 'light', label: 'Light', Icon: Sun },
-  { pref: 'dark', label: 'Dark', Icon: Moon },
-  { pref: 'system', label: 'Match system', Icon: Monitor },
-];
-
-/** Segmented light / dark / system choice (Settings). */
-export function ThemeChoice() {
-  const { pref, setPref } = useTheme();
-  return (
-    <div role="radiogroup" aria-label="Theme" className="inline-flex rounded-lg border border-border bg-surface-2 p-0.5">
-      {CHOICES.map(({ pref: p, label, Icon }) => (
-        <button
-          key={p}
-          type="button"
-          role="radio"
-          aria-checked={pref === p}
-          onClick={(e) => setPref(p, { x: e.clientX, y: e.clientY })}
-          className={clsx(
-            'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all duration-200',
-            pref === p ? 'bg-surface text-text shadow-sm' : 'text-muted hover:text-text',
-          )}
-        >
-          <Icon className="size-3.5" /> {label}
-        </button>
-      ))}
-    </div>
   );
 }

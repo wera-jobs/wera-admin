@@ -1,11 +1,16 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import clsx from 'clsx';
 import { X } from 'lucide-react';
+import { useScrollLock } from '../lib/useScrollLock';
+
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
  * A centered dialog over a dimmed page: Escape or a click outside closes
  * it. The title row has the close button; `as="form"` makes the panel the
- * form, so Enter submits.
+ * form, so Enter submits. Focus moves into the dialog when it opens, Tab
+ * stays inside it, and focus goes back to what opened it on close; the
+ * page behind does not scroll.
  */
 export function Modal({ title, label, hint, onClose, onSubmit, as = 'div', width = 'max-w-2xl', className, children }: {
   title: string;
@@ -19,21 +24,54 @@ export function Modal({ title, label, hint, onClose, onSubmit, as = 'div', width
   className?: string;
   children: ReactNode;
 }) {
+  useScrollLock();
+  const panel = useRef<HTMLElement | null>(null);
+
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    panel.current?.focus();
+    return () => opener?.focus();
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+        return;
+      }
+      if (e.key !== 'Tab' || !panel.current) return;
+      const items = [...panel.current.querySelectorAll<HTMLElement>(FOCUSABLE)];
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const at = document.activeElement;
+      if (e.shiftKey && (at === first || at === panel.current || !panel.current.contains(at))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (at === last || !panel.current.contains(at))) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
+
   const Panel = as;
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 md:p-10">
-      <div className="fixed inset-0 bg-black/40 backdrop-blur-[2px]" onClick={onClose} aria-hidden />
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto overscroll-contain p-4 md:p-10">
+      {/* A plain scrim: a blurred one made scrolling inside dialogs stutter (the dashboard's fix). */}
+      <div className="fixed inset-0 bg-black/50" onClick={onClose} aria-hidden />
       <Panel
+        ref={(el: HTMLElement | null) => {
+          panel.current = el;
+        }}
         role="dialog"
         aria-modal="true"
         aria-label={label ?? title}
+        tabIndex={-1}
         onSubmit={onSubmit}
-        className={clsx('anim-rise relative w-full rounded-card border border-border bg-bg p-5 shadow-2xl', width, className)}
+        className={clsx('anim-rise relative w-full rounded-card border border-border bg-bg p-5 shadow-2xl outline-none', width, className)}
       >
         <div className="mb-4 flex items-start gap-3">
           <div>

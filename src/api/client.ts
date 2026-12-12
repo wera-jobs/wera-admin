@@ -60,7 +60,7 @@ export const UNAUTHORIZED_EVENT = 'wera:unauthorized';
 // behind the Vite dev proxy, nginx, and Vercel rewrites. The session is an
 // HTTP-only cookie the browser sends on its own. FormData bodies keep the
 // browser's multipart Content-Type.
-export async function api<T>(path: string, init?: RequestInit): Promise<T> {
+async function request(path: string, init?: RequestInit): Promise<Response> {
   const json = init?.body != null && !(init.body instanceof FormData);
   const res = await fetch(path, {
     ...init,
@@ -76,6 +76,16 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
     if (mfa && !path.startsWith('/api/admin/mfa')) window.dispatchEvent(new Event(MFA_EVENT));
     throw new ApiError(res.status, failureMessage(res, text), mfa);
   }
+  return res;
+}
+
+export async function api<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await request(path, init);
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
+}
+
+/** Like api, for responses that are not JSON (an email preview). */
+export async function apiText(path: string): Promise<string> {
+  return (await request(path)).text();
 }

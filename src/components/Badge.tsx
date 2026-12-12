@@ -15,14 +15,18 @@ const styles: Record<BadgeVariant, string> = {
 export function Badge({
   variant = 'neutral',
   className,
+  title,
   children,
 }: {
   variant?: BadgeVariant;
   className?: string;
+  /** What the badge means, on hover. */
+  title?: string;
   children: ReactNode;
 }) {
   return (
     <span
+      title={title}
       className={clsx(
         'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] leading-4 font-medium whitespace-nowrap',
         styles[variant],

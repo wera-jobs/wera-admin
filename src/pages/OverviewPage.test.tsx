@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { overview, run, stubApi } from '../test/fixtures';
@@ -9,7 +9,7 @@ describe('OverviewPage', () => {
     stubApi();
     renderAdmin();
     expect(await screen.findByText('Nothing right now.')).toBeInTheDocument();
-    expect(screen.getByText(/of \$100\.00 cap/)).toBeInTheDocument();
+    expect(screen.getByText(/of \$100 cap/)).toBeInTheDocument();
   });
 
   it('lists what needs attention, with links', async () => {
@@ -22,7 +22,7 @@ describe('OverviewPage', () => {
     expect(screen.getByText('1 post or comment hidden by moderation')).toBeInTheDocument();
     expect(screen.getByText('2 problem reports from the extension to read').closest('a')).toHaveAttribute('href', '/reports');
     expect(screen.getByText('2 emails failed this week')).toBeInTheDocument();
-    expect(screen.getByText('AI spend is at 95% of the $100.00 monthly cap')).toBeInTheDocument();
+    expect(screen.getByText('AI spend is at 95% of the $100 monthly cap')).toBeInTheDocument();
   });
 
   it("lists the server's alerts, most serious first, with what and since when", async () => {
@@ -43,6 +43,28 @@ describe('OverviewPage', () => {
     expect(screen.getByText('Live test: 7 of 8 Ashby postings failed').closest('a')).toHaveAttribute('href', '/quality');
     expect(screen.getByText('2 older problem reports to read')).toBeInTheDocument();
     expect(screen.queryByText('Nothing right now.')).toBeNull();
+  });
+
+  it('shows many problem reports as one row, after the alerts that matter more', async () => {
+    const report = (n: number) => ({ id: 100 + n, key: `report:${n}`, level: 'normal', title: `New problem report #${n}`, detail: '', link: '/reports', opened_at: '2026-12-04T09:00:00Z', seen_at: '2026-12-04T10:05:00Z', resolved_at: null });
+    stubApi({
+      'GET /api/admin/overview': () => ({
+        ...overview({ reports_open: 14 }),
+        alerts: [
+          ...[18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 6, 7, 8, 5].map(report),
+          { id: 1, key: 'email-off', level: 'normal', title: 'Email is off', detail: '', link: '/email', opened_at: '2026-12-05T09:00:00Z', seen_at: '2026-12-05T09:00:00Z', resolved_at: null },
+          { id: 2, key: 'runs-stale', level: 'urgent', title: 'The pipeline has not run on time', detail: '', link: '/runs', opened_at: '2026-12-01T09:00:00Z', seen_at: '2026-12-01T09:00:00Z', resolved_at: null },
+        ],
+      }),
+    });
+    renderAdmin();
+    await screen.findByText('14 new problem reports');
+    expect(screen.queryByText(/New problem report #/)).toBeNull();
+    const rows = within(screen.getByRole('heading', { name: 'Needs attention' }).closest('section')!).getAllByRole('listitem');
+    expect(rows.map((r) => r.textContent?.replace(/\d+[a-z]+ ago|just now/, '').trim())).toEqual([
+      'The pipeline has not run on time', 'Email is off', '14 new problem reports',
+    ]);
+    expect(screen.getByText('14 new problem reports').closest('a')).toHaveAttribute('href', '/reports');
   });
 
   it('starts a run, and says when one is already going', async () => {
@@ -78,14 +100,14 @@ describe('the spend warning on every page', () => {
   it('warns from 80%, on any page', async () => {
     stubApi({ 'GET /api/admin/overview': () => overview({ month_spend_usd: 85 }) });
     renderAdmin('/users');
-    expect(await screen.findByText('AI spend is at 85% of the $100.00 monthly cap')).toBeInTheDocument();
+    expect(await screen.findByText('AI spend is at 85% of the $100 monthly cap')).toBeInTheDocument();
     expect(screen.getByText(/stop for everyone until next month/)).toBeInTheDocument();
   });
 
   it('says AI is off for everyone once the cap is reached', async () => {
     stubApi({ 'GET /api/admin/overview': () => overview({ month_spend_usd: 100.4 }) });
     renderAdmin('/users');
-    expect(await screen.findByRole('alert')).toHaveTextContent('AI spend has reached the $100.00 monthly cap');
+    expect(await screen.findByRole('alert')).toHaveTextContent('AI spend has reached the $100 monthly cap');
     expect(screen.getByRole('alert')).toHaveTextContent(/off for everyone until next month/);
   });
 });

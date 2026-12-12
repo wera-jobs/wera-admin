@@ -19,6 +19,40 @@ describe('UsersPage', () => {
     expect(screen.queryByText('Bob')).toBeNull();
   });
 
+  it('shows a $0 budget as AI off, not as a budget used up', async () => {
+    stubApi({
+      'GET /api/admin/users': () => ({ users: [user(), user({ id: 3, email: 'mae@example.com', name: 'Mae', monthly_budget_usd: 0, month_spend_usd: 0 }), user({ id: 4, email: 'cy@example.com', name: 'Cy', month_spend_usd: 12 })] }),
+    });
+    renderAdmin('/users');
+    expect(within((await screen.findByText('Mae')).closest('tr')!).getByText('AI off')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /Budget used up/ }));
+    expect(screen.queryByText('Mae')).toBeNull();
+    expect(screen.getByText('Cy')).toBeInTheDocument();
+  });
+
+  it('moves focus into the account dialog, keeps Tab inside, and gives it back on close', async () => {
+    stubApi();
+    renderAdmin('/users');
+    const opener = within((await screen.findByText('Ada')).closest('tr')!).getByRole('button');
+    opener.focus();
+    await userEvent.keyboard('{Enter}');
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveFocus();
+    expect(document.body.style.overflow).toBe('hidden');
+    await screen.findByLabelText('Name'); // the account has loaded
+    const inside = () => dialog.contains(document.activeElement);
+    for (let i = 0; i < 12; i++) {
+      await userEvent.tab();
+      expect(inside()).toBe(true);
+    }
+    await userEvent.tab({ shift: true });
+    expect(inside()).toBe(true);
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(opener).toHaveFocus();
+    expect(document.body.style.overflow).toBe('');
+  });
+
   it('changes a budget and the admin role', async () => {
     let patched: Record<string, unknown> = {};
     stubApi({

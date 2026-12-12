@@ -9,7 +9,8 @@ import { RunStatus } from '../components/RunStatus';
 import { ErrorState, SkeletonRows } from '../components/States';
 import { StatTile } from '../components/StatTile';
 import type { AlertLevel } from '../api/types';
-import { money, relTime } from '../lib/format';
+import { absTime, money, moneyExact, relTime } from '../lib/format';
+import { summarizeAlerts } from '../lib/alerts';
 import { spendPercent } from '../lib/spend';
 
 /** The state of the whole service, and what needs an admin's attention. */
@@ -26,7 +27,7 @@ export default function OverviewPage() {
   const attention: Item[] = [];
   const alerts = q.data.alerts;
   if (alerts) {
-    for (const a of alerts) attention.push({ key: a.key, level: a.level, text: a.title, detail: a.detail, to: a.link, since: a.opened_at });
+    for (const a of summarizeAlerts(alerts)) attention.push({ key: a.key, level: a.level, text: a.title, detail: a.detail, to: a.link, since: a.opened_at });
     const reportAlerts = alerts.filter((a) => a.key.startsWith('report:')).length;
     const older = (o.reports_open ?? 0) - reportAlerts;
     if (older > 0) attention.push({ key: 'reports-older', level: 'info', text: `${older} older problem report${older === 1 ? '' : 's'} to read`, to: '/reports' });
@@ -53,7 +54,7 @@ export default function OverviewPage() {
       <div className="grid gap-3 lg:grid-cols-3">
         <Card title="AI spend this month">
           <div className="flex items-baseline justify-between">
-            <span className="font-mono text-2xl font-semibold text-text">{money(o.month_spend_usd)}</span>
+            <span className="font-mono text-2xl font-semibold text-text" title={moneyExact(o.month_spend_usd)}>{money(o.month_spend_usd)}</span>
             {cap > 0 && <span className="text-xs text-muted">of {money(cap)} cap</span>}
           </div>
           {cap > 0 && (
@@ -92,7 +93,7 @@ export default function OverviewPage() {
                     <span className="block">{a.text}</span>
                     {a.detail && <span className="block text-xs text-muted">{a.detail}</span>}
                   </span>
-                  {a.since && <span className="shrink-0 text-[11px] text-faint">{relTime(a.since)}</span>}
+                  {a.since && <span className="mt-0.5 shrink-0 text-[11px] text-faint" title={absTime(a.since)}>{relTime(a.since)}</span>}
                 </>
               );
               return (
