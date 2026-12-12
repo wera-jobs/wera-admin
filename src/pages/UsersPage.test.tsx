@@ -19,6 +19,17 @@ describe('UsersPage', () => {
     expect(screen.queryByText('Bob')).toBeNull();
   });
 
+  it('shows a $0 budget as AI off, not as a budget used up', async () => {
+    stubApi({
+      'GET /api/admin/users': () => ({ users: [user(), user({ id: 3, email: 'mae@example.com', name: 'Mae', monthly_budget_usd: 0, month_spend_usd: 0 }), user({ id: 4, email: 'cy@example.com', name: 'Cy', month_spend_usd: 12 })] }),
+    });
+    renderAdmin('/users');
+    expect(within((await screen.findByText('Mae')).closest('tr')!).getByText('AI off')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /Budget used up/ }));
+    expect(screen.queryByText('Mae')).toBeNull();
+    expect(screen.getByText('Cy')).toBeInTheDocument();
+  });
+
   it('changes a budget and the admin role', async () => {
     let patched: Record<string, unknown> = {};
     stubApi({

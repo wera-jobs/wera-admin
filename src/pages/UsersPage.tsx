@@ -17,12 +17,14 @@ const FILTERS: { id: Filter; label: string; test: (u: AdminUser) => boolean }[] 
   { id: 'all', label: 'All', test: () => true },
   { id: 'admins', label: 'Admins', test: (u) => u.is_admin },
   { id: 'no-profile', label: 'No profile', test: (u) => !u.has_profile },
-  { id: 'over-budget', label: 'Budget used up', test: (u) => u.month_spend_usd >= u.monthly_budget_usd },
+  { id: 'over-budget', label: 'Budget used up', test: (u) => u.monthly_budget_usd > 0 && u.month_spend_usd >= u.monthly_budget_usd },
   { id: 'inactive', label: 'Inactive 30 days', test: (u) => !u.last_login_at || Date.now() - new Date(u.last_login_at).getTime() > 30 * 86_400_000 },
 ];
 
 function SpendBar({ u }: { u: AdminUser }) {
-  const pct = u.monthly_budget_usd > 0 ? Math.min(100, (u.month_spend_usd / u.monthly_budget_usd) * 100) : 100;
+  // A $0 budget turns AI off for the account: say so rather than draw a full bar.
+  if (!(u.monthly_budget_usd > 0)) return <span className="font-mono text-[11px] text-muted" title="A $0 budget: no scoring or AI drafts for this account">AI off</span>;
+  const pct = Math.min(100, (u.month_spend_usd / u.monthly_budget_usd) * 100);
   return (
     <div className="w-32">
       <div className="flex justify-between font-mono text-[11px]">

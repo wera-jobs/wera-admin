@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { audit, company, content, run, stubApi } from '../test/fixtures';
+import { audit, company, content, run, stubApi, usage } from '../test/fixtures';
 import { renderAdmin, jsonBody } from '../test/render';
 
 describe('RunsPage', () => {
@@ -41,6 +41,24 @@ describe('UsagePage', () => {
     renderAdmin('/usage');
     expect(await screen.findByText('66.7%')).toBeInTheDocument();
     expect(screen.getByText('102%')).toHaveClass('text-bad');
+    expect(screen.getByText('Cost, all time')).toBeInTheDocument();
+  });
+
+  it('lists only who spent something, and says a $0 budget turns AI off', async () => {
+    stubApi({
+      'GET /api/admin/usage': () => ({ ...usage, users: [
+        ...usage.users,
+        { id: 3, email: 'off@example.com', name: 'Off', monthly_budget_usd: 0, month_spend_usd: 0.004 },
+        { id: 4, email: 'idle@example.com', name: 'Idle', monthly_budget_usd: 10, month_spend_usd: 0 },
+        { id: 5, email: 'idle2@example.com', name: 'Idle Two', monthly_budget_usd: 10, month_spend_usd: 0 },
+      ] }),
+    });
+    renderAdmin('/usage');
+    const off = (await screen.findByText('Off')).closest('tr')!;
+    expect(off).toHaveTextContent('<$0.01');
+    expect(off).toHaveTextContent('AI off');
+    expect(screen.queryByText('Idle')).toBeNull();
+    expect(screen.getByText('2 other users have spent nothing this month.')).toBeInTheDocument();
   });
 });
 
@@ -230,5 +248,15 @@ describe('ReportsPage', () => {
     expect(screen.getByText('60%')).toBeInTheDocument();
     expect(await screen.findByRole('alert')).toHaveTextContent('Lever dropped to 66.7 from an average of 91.7');
     expect(screen.getByText('91.7')).toBeInTheDocument();
+  });
+
+  it('picks the period with the same control as Traffic', async () => {
+    const asked: string[] = [];
+    stubApi({ 'GET /api/admin/autofill-quality': (_i, url) => (asked.push(url.searchParams.get('days') ?? ''), { days: 30, rows: [] }) });
+    renderAdmin('/quality');
+    const period = await screen.findByRole('group', { name: 'Period' });
+    expect(within(period).getByRole('button', { name: '30d' })).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(within(period).getByRole('button', { name: '7d' }));
+    await waitFor(() => expect(asked).toContain('7'));
   });
 });

@@ -5,11 +5,10 @@ import { errorMessage } from '../api/client';
 import type { TrafficRow } from '../api/types';
 import { RequestsChart, TrafficChart } from '../components/Charts';
 import { Card, PageHeader, Th } from '../components/Page';
+import { RangePicker } from '../components/RangePicker';
 import { ErrorState, Skeleton } from '../components/States';
 import { StatTile } from '../components/StatTile';
 import { compact, pct } from '../lib/format';
-
-const RANGES = [7, 30, 90] as const;
 
 /** "2m 05s" for a number of seconds. */
 function duration(s: number | null | undefined): string {
@@ -83,16 +82,7 @@ export default function TrafficPage() {
       <PageHeader
         title="Traffic"
         hint="Visits to the site, counted without cookies: a visitor is counted once a day. A bounce is a visit that saw one page for under 10 seconds."
-        actions={
-          <div className="flex rounded-lg border border-border p-0.5" role="group" aria-label="Range">
-            {RANGES.map((r) => (
-              <button key={r} type="button" aria-pressed={days === r} onClick={() => setDays(r)}
-                className={clsx('rounded-md px-2.5 py-1 font-mono text-xs', days === r ? 'bg-surface-2 text-text' : 'text-muted hover:text-text')}>
-                {r}d
-              </button>
-            ))}
-          </div>
-        }
+        actions={<RangePicker value={days} onChange={setDays} />}
       />
       {q.isLoadingError ? (
         <ErrorState message={errorMessage(q.error)} onRetry={() => void q.refetch()} />

@@ -119,7 +119,7 @@ export function UserPanel({ id, onClose }: { id: number; onClose: () => void }) 
           <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <Fact label="Joined" value={<span title={absTime(u.created_at)}>{relTime(u.created_at)}</span>} />
             <Fact label="Last sign-in" value={u.last_login_at ? <span title={absTime(u.last_login_at)}>{relTime(u.last_login_at)}</span> : 'never'} />
-            <Fact label="Spend this month" value={<span title={moneyExact(u.month_spend_usd)}>{money(u.month_spend_usd)} / {money(u.monthly_budget_usd)}</span>} />
+            <Fact label="Spend this month" value={<span title={moneyExact(u.month_spend_usd)}>{money(u.month_spend_usd)} / {u.monthly_budget_usd > 0 ? money(u.monthly_budget_usd) : 'AI off'}</span>} />
             <Fact label="Active sessions" value={u.sessions} />
             <Fact label="Matches" value={u.matches.toLocaleString()} />
             <Fact label="Scored" value={u.scored.toLocaleString()} />
