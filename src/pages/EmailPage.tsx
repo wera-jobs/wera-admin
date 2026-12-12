@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
-import { Monitor, Send, Smartphone } from 'lucide-react';
+import { Monitor, Moon, Send, Smartphone, Sun } from 'lucide-react';
 import { emailPreviewQuery, useEmail, useEmailPreview, useSendTestEmail } from '../api/admin';
 import { errorMessage } from '../api/client';
 import { EmailFrame } from '../components/EmailFrame';
 import { Card, PageHeader } from '../components/Page';
 import { ErrorState } from '../components/States';
+import type { EmailScheme } from '../lib/emailPolicy';
 import { relTime } from '../lib/format';
+import { useTheme } from '../lib/theme';
 import { toast } from '../lib/toast';
 
 const LABEL: Record<string, string> = {
@@ -40,6 +42,10 @@ function Preview({ templates }: { templates: string[] }) {
   const [name, setName] = useState(templates[0] ?? 'verify');
   const [width, setWidth] = useState<'desktop' | 'phone'>('desktop');
   const [format, setFormat] = useState<'html' | 'text'>('html');
+  // The email in the console's theme until light or dark is picked here.
+  const { theme } = useTheme();
+  const [picked, setPicked] = useState<EmailScheme | null>(null);
+  const scheme = picked ?? theme;
   const html = useEmailPreview(name, 'html', format === 'html');
   const text = useEmailPreview(name, 'text', format === 'text');
   // Fetch every template once, so switching shows it at once.
@@ -62,17 +68,24 @@ function Preview({ templates }: { templates: string[] }) {
             <button key={f} type="button" onClick={() => setFormat(f)} aria-pressed={format === f}
               className={clsx('rounded-md px-2 py-1 text-[11px] font-medium', format === f ? 'bg-surface-2 text-text' : 'text-muted')}>{f === 'html' ? 'HTML' : 'Text'}</button>
           ))}
+          {format === 'html' && (
+            <>
+              <button type="button" onClick={() => setPicked('light')} aria-label="Light email" aria-pressed={scheme === 'light'} title="As a mail app in light mode shows it" className={clsx('rounded-md p-1', scheme === 'light' ? 'text-accent' : 'text-muted')}><Sun className="size-4" /></button>
+              <button type="button" onClick={() => setPicked('dark')} aria-label="Dark email" aria-pressed={scheme === 'dark'} title="As a mail app in dark mode shows it" className={clsx('rounded-md p-1', scheme === 'dark' ? 'text-accent' : 'text-muted')}><Moon className="size-4" /></button>
+              <span className="mx-1 h-4 w-px bg-border" aria-hidden />
+            </>
+          )}
           <button type="button" onClick={() => setWidth('desktop')} aria-label="Desktop width" aria-pressed={width === 'desktop'} className={clsx('rounded-md p-1', width === 'desktop' ? 'text-accent' : 'text-muted')}><Monitor className="size-4" /></button>
           <button type="button" onClick={() => setWidth('phone')} aria-label="Phone width" aria-pressed={width === 'phone'} className={clsx('rounded-md p-1', width === 'phone' ? 'text-accent' : 'text-muted')}><Smartphone className="size-4" /></button>
         </span>
       </div>
-      {/* The email's own background, in the console's theme: never a white box. */}
-      <div className="mt-3 flex h-[640px] justify-center overflow-hidden rounded-lg border border-border bg-email">
+      {/* The email's own background, light or dark: never a white box. */}
+      <div className={clsx('mt-3 flex h-[640px] justify-center overflow-hidden rounded-lg border border-border', scheme === 'dark' ? 'bg-email-dark' : 'bg-email-light')}>
         {shown.isError && shown.data == null ? (
           <p className="self-center text-xs text-muted">Could not load the preview: {errorMessage(shown.error)}</p>
         ) : format === 'html' ? (
           <div className={clsx('h-full transition-[width] duration-200', width === 'phone' ? 'w-[390px]' : 'w-full')}>
-            {html.data != null && <EmailFrame html={html.data} title={`${label} email preview`} />}
+            {html.data != null && <EmailFrame html={html.data} scheme={scheme} title={`${label} email preview`} />}
           </div>
         ) : (
           <pre className="h-full w-full overflow-auto bg-surface p-4 font-mono text-xs whitespace-pre-wrap text-text">{text.data}</pre>

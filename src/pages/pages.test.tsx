@@ -150,7 +150,7 @@ describe('EmailPage', () => {
       const name = url.pathname.split('/').pop()!;
       return url.searchParams.get('format') === 'text'
         ? new Response(`Subject: ${name} subject\n\n${name} as text`, { headers: { 'Content-Type': 'text/plain' } })
-        : new Response(`<html><head></head><body><p>${name} email</p></body></html>`, { headers: { 'Content-Type': 'text/html' } });
+        : new Response(`<html><head><style>@media (prefers-color-scheme: dark) { p { color: #fff } }</style></head><body><p>${name} email</p></body></html>`, { headers: { 'Content-Type': 'text/html' } });
     };
     stubApi({
       'GET /api/admin/email': () => ({
@@ -166,6 +166,11 @@ describe('EmailPage', () => {
     const frame = await screen.findByTitle('Confirm email email preview');
     expect(frame).toHaveAttribute('sandbox', '');
     expect(frame.getAttribute('srcdoc')).toContain('verify email');
+    // In the console's theme (light), until dark is picked for the email.
+    expect(frame.getAttribute('srcdoc')).toContain('@media (max-width: 0px)');
+    expect(screen.getByRole('button', { name: 'Light email' })).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(screen.getByRole('button', { name: 'Dark email' }));
+    await waitFor(() => expect(screen.getAllByTitle('Confirm email email preview').some((f) => f.getAttribute('srcdoc')?.includes('@media (min-width: 0px)'))).toBe(true));
     // Every template is fetched up front, so switching shows it at once.
     await waitFor(() => expect(previews).toEqual(expect.arrayContaining(['/api/admin/email/preview/verify', '/api/admin/email/preview/digest'])));
     await userEvent.click(screen.getByRole('button', { name: 'Daily digest' }));
