@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { money, moneyExact } from './format';
+import { dateAndTime, money, moneyExact, runDuration, span } from './format';
 
 describe('money', () => {
   it('shows dollars and cents, whole dollars without cents, and under a cent as <$0.01', () => {
@@ -19,5 +19,26 @@ describe('money', () => {
     expect(moneyExact(2.7)).toBeUndefined();
     expect(moneyExact(10)).toBeUndefined();
     expect(moneyExact(0)).toBeUndefined();
+  });
+});
+
+describe('durations', () => {
+  it('reads seconds, minutes, then hours', () => {
+    expect(span(3.6)).toBe('3.6s');
+    expect(span(78)).toBe('1m 18s');
+    expect(span(19_452)).toBe('5h 24m'); // a production run, not "324m 12s"
+  });
+
+  it('counts a run in progress up to now', () => {
+    const started = '2026-12-11T14:00:00Z';
+    expect(runDuration(started, '2026-12-11T18:42:00Z')).toBe('4h 42m');
+    expect(runDuration(started, null, Date.parse('2026-12-11T16:10:00Z'))).toBe('2h 10m so far');
+  });
+});
+
+describe('dateAndTime', () => {
+  it('shows the date and local time', () => {
+    const at = new Date(2026, 11, 9, 8, 0).toISOString();
+    expect(dateAndTime(at)).toMatch(/^Dec 9, 8:00\sAM$/);
   });
 });

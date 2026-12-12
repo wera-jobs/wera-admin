@@ -68,7 +68,10 @@ export function useRuns(limit = 30) {
     queryKey: ['runs', limit],
     queryFn: () => api<{ runs: Run[] }>(`/api/admin/runs?limit=${limit}`),
     // Poll faster while a run is in flight.
-    refetchInterval: (q) => (q.state.data?.runs[0] && q.state.data.runs[0].status == null ? 5_000 : 30_000),
+    refetchInterval: (q) => {
+      const latest = q.state.data?.runs[0];
+      return latest && (latest.status === 'running' || latest.status == null) ? 5_000 : 30_000;
+    },
   });
 }
 

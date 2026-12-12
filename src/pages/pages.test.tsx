@@ -5,14 +5,34 @@ import { audit, company, content, run, stubApi } from '../test/fixtures';
 import { renderAdmin, jsonBody } from '../test/render';
 
 describe('RunsPage', () => {
-  it("lists runs and shows a failed run's error", async () => {
+  it("lists runs and shows a failed run's error, from the keyboard too", async () => {
     stubApi({ 'GET /api/admin/runs': () => ({ runs: [run({ id: 11, status: 'failed', error: 'fetch: context deadline exceeded' }), run()] }) });
     renderAdmin('/runs');
     expect(await screen.findByText('failed')).toBeInTheDocument();
     expect(screen.queryByText(/deadline exceeded/)).toBeNull();
     await userEvent.click(screen.getByText('failed'));
     expect(screen.getByText('fetch: context deadline exceeded')).toBeInTheDocument();
+    const toggle = screen.getByRole('button', { name: 'Hide the error' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    toggle.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(screen.queryByText(/deadline exceeded/)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Show the error' })).toHaveAttribute('aria-expanded', 'false');
   });
+
+  it('reads long runs in hours, and refreshes every 5 seconds while one is running', async () => {
+    const started = new Date(Date.now() - (2 * 3600 + 10 * 60) * 1000).toISOString();
+    const api = stubApi({ 'GET /api/admin/runs': () => ({ runs: [
+      run({ id: 12, status: 'running', started_at: started, finished_at: null }),
+      run({ started_at: '2026-12-11T14:00:00Z', finished_at: '2026-12-11T19:24:12Z', status: 'partial' }),
+    ] }) });
+    renderAdmin('/runs');
+    expect(await screen.findByText('5h 24m')).toBeInTheDocument(); // not "324m 12s"
+    expect(screen.getByText('2h 10m so far')).toBeInTheDocument();
+    const runCalls = () => api.mock.calls.filter(([u]) => (u instanceof Request ? u.url : u.toString()).includes('/api/admin/runs')).length;
+    const before = runCalls();
+    await waitFor(() => expect(runCalls()).toBeGreaterThan(before), { timeout: 7_000 });
+  }, 10_000);
 });
 
 describe('UsagePage', () => {

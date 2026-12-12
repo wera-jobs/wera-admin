@@ -52,11 +52,27 @@ export function pct(n: number | null | undefined, digits = 1): string {
   return `${n.toFixed(digits)}%`;
 }
 
-/** Run duration between started_at and finished_at: "2.4s" or "1m 12s". */
-export function runDuration(started: string, finished: string | null): string {
-  if (!finished) return '…';
-  const sec = (new Date(finished).getTime() - new Date(started).getTime()) / 1_000;
+/** A span of seconds: "48.2s", "12m 05s", "4h 42m". */
+export function span(sec: number): string {
   if (sec < 60) return `${sec.toFixed(1)}s`;
-  const m = Math.floor(sec / 60);
-  return `${m}m ${Math.round(sec % 60)}s`;
+  const total = Math.round(sec);
+  if (total < 3600) return `${Math.floor(total / 60)}m ${String(total % 60).padStart(2, '0')}s`;
+  const min = Math.round(total / 60);
+  return `${Math.floor(min / 60)}h ${String(min % 60).padStart(2, '0')}m`;
 }
+
+/** How long a run took ("4h 42m"), or has taken so far ("2h 10m so far"). */
+export function runDuration(started: string, finished: string | null, now = Date.now()): string {
+  const end = finished ? new Date(finished).getTime() : now;
+  const out = span(Math.max(0, (end - new Date(started).getTime()) / 1_000));
+  return finished ? out : `${out} so far`;
+}
+
+const dateTime = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+/** A moment in local time: "Dec 9, 8:00 AM". */
+export function dateAndTime(iso: string | null | undefined): string {
+  if (!iso) return '—';
+  return dateTime.format(new Date(iso));
+}
+
