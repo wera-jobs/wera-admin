@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.9.2](https://github.com/wera-jobs/wera-admin/compare/wera-admin-v0.9.1...wera-admin-v0.9.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* **alerts:** keep the levels this device saved ([6b87c37](https://github.com/wera-jobs/wera-admin/commit/6b87c37c1f1c959d3ed02ec45d4d05897267855e)), refs [#122](https://github.com/wera-jobs/wera-admin/issues/122)
+* **audit:** name authenticator, report and alert actions ([93ac760](https://github.com/wera-jobs/wera-admin/commit/93ac760ac722eef14beef07acc8496d59b2ba682)), refs [#123](https://github.com/wera-jobs/wera-admin/issues/123)
+* **console:** a way back from Delete, and no reload on the first visit ([d09fd0d](https://github.com/wera-jobs/wera-admin/commit/d09fd0da70587a1cdf530beea42c888208c33ea4)), refs [#125](https://github.com/wera-jobs/wera-admin/issues/125)
+* second batch from the December 23 audit ([3c46a91](https://github.com/wera-jobs/wera-admin/commit/3c46a91f827034e121cac37d83b369463550400e))
+* **users:** count extension use as activity ([7639a70](https://github.com/wera-jobs/wera-admin/commit/7639a701416f723c07d1ba1016c2a4cce19db701)), refs [#124](https://github.com/wera-jobs/wera-admin/issues/124)
+
 ## [0.9.1](https://github.com/wera-jobs/wera-admin/compare/wera-admin-v0.9.0...wera-admin-v0.9.1) (2026-12-24)
 
 
