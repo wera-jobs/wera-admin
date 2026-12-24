@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.9.1](https://github.com/wera-jobs/wera-admin/compare/wera-admin-v0.9.0...wera-admin-v0.9.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* December audit, batch 1 ([35b57a2](https://github.com/wera-jobs/wera-admin/commit/35b57a245c63ed2b47544c228c259a0e45b8b324))
+* **deps:** update es-toolkit past its prototype pollution advisory ([4ec7007](https://github.com/wera-jobs/wera-admin/commit/4ec7007941fb879599da6528cf7230cf1a47e8f5)), refs [#121](https://github.com/wera-jobs/wera-admin/issues/121)
+
 ## [0.9.0](https://github.com/wera-jobs/wera-admin/compare/wera-admin-v0.8.1...wera-admin-v0.9.0) (2026-12-12)
 
 
