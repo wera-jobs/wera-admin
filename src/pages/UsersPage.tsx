@@ -18,7 +18,7 @@ const FILTERS: { id: Filter; label: string; test: (u: AdminUser) => boolean }[] 
   { id: 'admins', label: 'Admins', test: (u) => u.is_admin },
   { id: 'no-profile', label: 'No profile', test: (u) => !u.has_profile },
   { id: 'over-budget', label: 'Budget used up', test: (u) => u.monthly_budget_usd > 0 && u.month_spend_usd >= u.monthly_budget_usd },
-  { id: 'inactive', label: 'Inactive 30 days', test: (u) => !u.last_login_at || Date.now() - new Date(u.last_login_at).getTime() > 30 * 86_400_000 },
+  { id: 'inactive', label: 'Inactive 30 days', test: (u) => !u.last_active_at || Date.now() - new Date(u.last_active_at).getTime() > 30 * 86_400_000 },
 ];
 
 function SpendBar({ u }: { u: AdminUser }) {
@@ -89,7 +89,7 @@ export default function UsersPage() {
                   </span>
                   {u.name && <span className="block truncate text-xs text-faint">{u.email}</span>}
                   <span className="mt-0.5 block text-[11px] text-muted">
-                    {u.has_profile ? 'Profile ready' : 'No profile'} · {u.matches.toLocaleString()} matches · {u.applied} applied · {u.last_login_at ? `signed in ${relTime(u.last_login_at)}` : 'never signed in'}
+                    {u.has_profile ? 'Profile ready' : 'No profile'} · {u.matches.toLocaleString()} matches · {u.applied} applied · {u.last_active_at ? `active ${relTime(u.last_active_at)}` : 'never signed in'}
                   </span>
                 </button>
               </li>
@@ -99,7 +99,7 @@ export default function UsersPage() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[820px] text-xs">
               <thead className="border-b border-border">
-                <tr><Th>User</Th><Th>Joined</Th><Th>Last sign-in</Th><Th>Profile</Th><Th>Matches</Th><Th>Applied</Th><Th>AI spend this month</Th></tr>
+                <tr><Th>User</Th><Th>Joined</Th><Th>Last active</Th><Th>Profile</Th><Th>Matches</Th><Th>Applied</Th><Th>AI spend this month</Th></tr>
               </thead>
               <tbody>
                 {rows.map((u) => (
@@ -112,7 +112,7 @@ export default function UsersPage() {
                       </button>
                     </td>
                     <td className="py-2 pr-3 text-muted">{relTime(u.created_at)}</td>
-                    <td className="py-2 pr-3 text-muted">{u.last_login_at ? relTime(u.last_login_at) : 'never'}</td>
+                    <td className="py-2 pr-3 text-muted">{u.last_active_at ? relTime(u.last_active_at) : 'never'}</td>
                     <td className="py-2 pr-3"><Badge variant={u.has_profile ? 'good' : 'neutral'}>{u.has_profile ? 'ready' : 'none'}</Badge></td>
                     <td className="py-2 pr-3 font-mono text-text">{u.matches.toLocaleString()}</td>
                     <td className="py-2 pr-3 font-mono text-text">{u.applied}</td>
