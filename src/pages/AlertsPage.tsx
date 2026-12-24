@@ -18,6 +18,8 @@ const LEVELS: { level: PushLevel; label: string; hint: string }[] = [
   { level: 'summary', label: 'Daily summary', hint: 'Sign-ups, active users, new jobs and spend, at 8:00. Silent.' },
 ];
 
+const ALL_LEVELS: PushLevel[] = LEVELS.map((l) => l.level);
+
 function AlertRow({ a }: { a: AdminAlert }) {
   const body = (
     <>
@@ -45,14 +47,19 @@ function AlertRow({ a }: { a: AdminAlert }) {
 }
 
 /** This device: get alerts on it, and which ones. */
-function ThisDevice({ vapidKey }: { vapidKey: string }) {
+function ThisDevice({ vapidKey, subscriptions }: { vapidKey: string; subscriptions: { endpoint: string; levels: PushLevel[] }[] }) {
   const subscribe = usePushSubscribe();
-  const [levels, setLevels] = useState<PushLevel[]>(['urgent', 'normal', 'summary']);
+  // The boxes show what this device has saved until one is changed here (#122).
+  const [picked, setPicked] = useState<PushLevel[] | null>(null);
   const [endpoint, setEndpoint] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     void currentSubscription().then((s) => setEndpoint(s?.endpoint ?? null));
   }, []);
+
+  // Removed from the list below: this device gets nothing, whatever the browser still holds.
+  const saved = subscriptions.find((s) => s.endpoint === endpoint);
+  const levels = picked ?? saved?.levels ?? ALL_LEVELS;
 
   if (!pushSupported()) {
     return (
@@ -70,6 +77,7 @@ function ThisDevice({ vapidKey }: { vapidKey: string }) {
       const subscription = await subscribeDevice(vapidKey);
       await subscribe.mutateAsync({ subscription, levels, device: deviceName() });
       setEndpoint(subscription.endpoint ?? null);
+      setPicked(null);
       toast.success('This device gets alerts now.');
     } catch (err) {
       toast.error(err instanceof Error ? errorMessage(err, err.message) : 'Could not turn on alerts');
@@ -84,7 +92,7 @@ function ThisDevice({ vapidKey }: { vapidKey: string }) {
         {LEVELS.map((l) => (
           <label key={l.level} className="flex items-start gap-2 text-sm">
             <input type="checkbox" className="mt-1 accent-[var(--color-accent)]" checked={levels.includes(l.level)}
-              onChange={(e) => setLevels((cur) => (e.target.checked ? [...cur, l.level] : cur.filter((x) => x !== l.level)))} />
+              onChange={(e) => setPicked(e.target.checked ? [...levels, l.level] : levels.filter((x) => x !== l.level))} />
             <span>
               <span className="block text-text">{l.label}</span>
               <span className="block text-xs text-muted">{l.hint}</span>
@@ -94,7 +102,7 @@ function ThisDevice({ vapidKey }: { vapidKey: string }) {
       </fieldset>
       <button onClick={() => void save()} disabled={busy || levels.length === 0} className={BUTTON_PRIMARY}>
         {busy ? <LoaderCircle className="size-3.5 animate-spin" /> : <BellRing className="size-3.5" />}
-        {endpoint ? 'Save for this device' : 'Get alerts on this device'}
+        {saved ? 'Save for this device' : 'Get alerts on this device'}
       </button>
     </div>
   );
@@ -118,7 +126,7 @@ function PhoneAlerts() {
         Ways out from the server: {channels.length === 0 ? 'none set up yet' : channels.map((c) => (c === 'webpush' ? 'Web Push to devices below' : 'the ntfy topic')).join(' and ')}.
         Alerts carry counts and links, never a user's details.
       </p>
-      <ThisDevice vapidKey={push.data.vapid_public_key} />
+      <ThisDevice vapidKey={push.data.vapid_public_key} subscriptions={push.data.subscriptions} />
       {push.data.subscriptions.length > 0 && (
         <div>
           <h3 className="mb-1 text-xs font-medium text-text">Your devices</h3>
@@ -130,7 +138,7 @@ function PhoneAlerts() {
                   <span className="block truncate">{s.device || 'A device'}</span>
                   <span className="block text-[11px] text-faint">{s.levels.join(', ')}</span>
                 </span>
-                <button onClick={() => unsubscribe.mutate(s.endpoint)} aria-label={`Stop alerts on ${s.device || 'this device'}`}
+                <button onClick={() => unsubscribe.mutate(s.endpoint, { onError: (e) => toast.error(errorMessage(e, 'Could not remove the device')) })} aria-label={`Stop alerts on ${s.device || 'this device'}`}
                   className="rounded-md p-1.5 text-muted hover:bg-surface-2 hover:text-bad">
                   <Trash2 className="size-4" />
                 </button>

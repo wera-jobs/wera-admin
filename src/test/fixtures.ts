@@ -4,7 +4,7 @@ import { mockApi } from './render';
 export const me: Me = { id: 1, email: 'jesse@example.com', name: 'Jesse', is_admin: true, created_at: '2026-10-01T00:00:00Z' };
 
 export const user = (over: Partial<AdminUser> = {}): AdminUser => ({
-  id: 2, email: 'ada@example.com', name: 'Ada', is_admin: false, created_at: '2026-10-02T00:00:00Z', last_login_at: '2026-10-13T00:00:00Z',
+  id: 2, email: 'ada@example.com', name: 'Ada', is_admin: false, created_at: '2026-10-02T00:00:00Z', last_login_at: '2026-10-13T00:00:00Z', last_active_at: '2026-10-13T00:00:00Z',
   email_verified: true, monthly_budget_usd: 10, month_spend_usd: 2.5, has_profile: true, matches: 420, scored: 120, tracked: 8, applied: 3,
   sessions: 2, extensions: 1, jobs_added: 1, ...over,
 });

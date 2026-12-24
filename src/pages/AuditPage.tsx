@@ -15,6 +15,10 @@ const ACTION: Record<string, string> = {
   'content.rejected': 'Hid community content',
   'content.delete': 'Deleted community content',
   'email.test': 'Sent a test email',
+  'mfa.verify': 'Entered an authenticator code',
+  'mfa.enable': 'Set up an authenticator',
+  'report.resolve': 'Resolved or reopened a report',
+  'push.subscribe': "Changed a device's alerts",
 };
 
 function detailText(e: AuditEntry): string {
