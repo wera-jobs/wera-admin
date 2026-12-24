@@ -46,6 +46,7 @@ function Item({ item }: { item: ContentItem }) {
           {hidden ? <><Eye className="size-3.5" /> Publish</> : <><EyeOff className="size-3.5" /> Hide</>}
         </button>
         {confirming ? (
+          <>
           <button className={BUTTON_DANGER} disabled={del.isPending}
             onClick={() => del.mutate({ kind: item.kind, id: item.id }, {
               onSuccess: () => toast.success(`The ${what} is deleted.`),
@@ -53,6 +54,8 @@ function Item({ item }: { item: ContentItem }) {
             })}>
             <Trash2 className="size-3.5" /> Delete for good{item.kind === 'post' && ', with its comments'}
           </button>
+          <button className={BUTTON} disabled={del.isPending} onClick={() => setConfirming(false)}>Cancel</button>
+          </>
         ) : (
           <button className={BUTTON} onClick={() => setConfirming(true)}><Trash2 className="size-3.5" /> Delete…</button>
         )}

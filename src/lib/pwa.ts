@@ -12,6 +12,8 @@ const notify = () => listeners.forEach((l) => l());
 /** Registers public/sw.js and watches for a new version waiting to take over. */
 export function registerServiceWorker() {
   if (!('serviceWorker' in navigator) || import.meta.env.DEV) return;
+  // On the very first visit the worker takes over a page nothing was cached for: no reload, or what is typed is lost (#125).
+  let controlled = navigator.serviceWorker.controller !== null;
   window.addEventListener('load', () => {
     navigator.serviceWorker
       .register('/sw.js')
@@ -37,7 +39,9 @@ export function registerServiceWorker() {
       .catch(() => undefined);
     let reloaded = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (reloaded) return;
+      const first = !controlled;
+      controlled = true;
+      if (first || reloaded) return;
       reloaded = true;
       window.location.reload();
     });

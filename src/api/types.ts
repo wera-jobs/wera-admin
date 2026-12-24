@@ -47,6 +47,8 @@ export interface AdminUser {
   is_admin: boolean;
   created_at: string;
   last_login_at: string | null;
+  /** The later of the last sign-in and the extension's last request. */
+  last_active_at: string | null;
   email_verified: boolean;
   monthly_budget_usd: number;
   month_spend_usd: number;
