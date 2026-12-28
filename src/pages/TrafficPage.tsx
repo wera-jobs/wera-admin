@@ -25,6 +25,7 @@ function change(today: number, yesterday: number, unit = ''): { text: string; to
 
 /** A breakdown table: label, visitors and what else the rows carry. */
 function Breakdown({ rows, label, visits = false, views = false }: { rows: TrafficRow[] | null | undefined; label: string; visits?: boolean; views?: boolean }) {
+  if (rows === undefined) return <Skeleton className="h-24 w-full" />;
   const list = rows ?? [];
   if (!list.length) return <p className="py-6 text-center text-xs text-faint">No visits yet.</p>;
   const top = Math.max(...list.map((r) => r.visitors), 1);
@@ -77,6 +78,8 @@ export default function TrafficPage() {
   const err5 = requests.reduce((n, d) => n + d.errors_5xx, 0);
   const signupRate = t && t.visitors > 0 ? (100 * t.signups) / t.visitors : 0;
   const loading = q.isLoading;
+  // Until the numbers arrive a tile shows a dash: a zero reads as a day without traffic.
+  const none = q.data ? 0 : '—';
   return (
     <div className="space-y-4">
       <PageHeader
@@ -89,20 +92,20 @@ export default function TrafficPage() {
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            <StatTile label="Visitors today" value={today?.visitors ?? 0} accent
+            <StatTile label="Visitors today" value={today?.visitors ?? none} accent
               sub={t ? `${t.live_visitors} on the site now` : undefined}
               delta={today && yesterday ? change(today.visitors, yesterday.visitors) : undefined} />
-            <StatTile label="Page views today" value={today?.pageviews ?? 0}
+            <StatTile label="Page views today" value={today?.pageviews ?? none}
               delta={today && yesterday ? change(today.pageviews, yesterday.pageviews) : undefined} />
-            <StatTile label={`Visitors, ${days} days`} value={t?.visitors ?? 0} spark={perDay.map((d) => d.visitors)}
+            <StatTile label={`Visitors, ${days} days`} value={t?.visitors ?? none} spark={perDay.map((d) => d.visitors)}
               sub={t ? `${compact(t.pageviews)} page views, ${compact(t.sessions)} visits` : undefined} />
             <StatTile label="Bounce rate" value={pct(t?.bounce_rate, 0)} sub={t ? `${t.views_per_visit.toFixed(1)} pages a visit` : undefined} />
             <StatTile label="Time on site" value={duration(t?.avg_visit_seconds)} sub="average visit, page in view" />
-            <StatTile label={`Signups, ${days} days`} value={t?.signups ?? 0} sub={t && signupRate <= 100 ? `${pct(signupRate)} of visitors` : 'some from visits not counted'}
+            <StatTile label={`Signups, ${days} days`} value={t?.signups ?? none} sub={!t ? undefined : signupRate <= 100 ? `${pct(signupRate)} of visitors` : 'some from visits not counted'}
               bars={perDay.map((d) => ({ day: d.day, count: d.signups }))} />
-            <StatTile label="API requests today" value={reqToday?.requests ?? 0}
+            <StatTile label="API requests today" value={reqToday?.requests ?? none}
               sub={reqToday ? `${Math.round(reqToday.avg_ms)} ms on average` : undefined} />
-            <StatTile label={`Server errors, ${days} days`} value={err5}
+            <StatTile label={`Server errors, ${days} days`} value={q.data ? err5 : none}
               sub={reqTotal ? `${pct((100 * err5) / reqTotal, 2)} of ${compact(reqTotal)} requests` : undefined}
               delta={err5 > 0 ? { text: 'see routes below', tone: 'bad' } : undefined} />
           </div>

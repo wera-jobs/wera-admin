@@ -8,7 +8,7 @@ describe('RunsPage', () => {
   it("lists runs and shows a failed run's error, from the keyboard too", async () => {
     stubApi({ 'GET /api/admin/runs': () => ({ runs: [run({ id: 11, status: 'failed', error: 'fetch: context deadline exceeded' }), run()] }) });
     renderAdmin('/runs');
-    expect(await screen.findByText('failed')).toBeInTheDocument();
+    expect(await screen.findByText('failed', undefined, { timeout: 5_000 })).toBeInTheDocument(); // the first test loads the page's code
     expect(screen.queryByText(/deadline exceeded/)).toBeNull();
     await userEvent.click(screen.getByText('failed'));
     expect(screen.getByText('fetch: context deadline exceeded')).toBeInTheDocument();
@@ -214,6 +214,15 @@ describe('TrafficPage', () => {
     campaigns: null, devices: [{ label: 'Mobile', visitors: 9 }], browsers: null, systems: null, countries: [{ label: 'KE', visitors: 5 }],
     requests: [{ day: '2026-11-10', requests: 900, errors_4xx: 10, errors_5xx: 0, avg_ms: 40 }, { day: '2026-11-11', requests: 1200, errors_4xx: 12, errors_5xx: 3, avg_ms: 55 }],
     top_routes: [{ route: '/api/jobs/{id}', method: 'GET', requests: 800, errors_5xx: 3, avg_ms: 70 }],
+  });
+
+  it('shows dashes, not zeros, until the numbers arrive', async () => {
+    stubApi({ 'GET /api/admin/traffic': () => new Promise<Response>(() => {}) });
+    renderAdmin('/traffic');
+    expect(await screen.findByText('Visitors today')).toBeInTheDocument();
+    expect(screen.queryByText('0')).not.toBeInTheDocument();
+    expect(screen.queryByText('No visits yet.')).not.toBeInTheDocument();
+    expect(screen.queryByText('some from visits not counted')).not.toBeInTheDocument();
   });
 
   it("shows today's visitors against yesterday, where they came from, and the API's errors", async () => {
