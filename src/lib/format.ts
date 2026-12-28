@@ -41,7 +41,7 @@ export function moneyExact(n: number | null | undefined): string | undefined {
 export function compact(n: number | null | undefined): string {
   if (n == null || !Number.isFinite(n)) return '—';
   const abs = Math.abs(n);
-  if (abs >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
+  if (abs >= 999_950) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
   if (abs >= 1_000) return `${(n / 1_000).toFixed(1).replace(/\.0$/, '')}k`;
   return String(n);
 }
