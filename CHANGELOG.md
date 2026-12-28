@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.9.3](https://github.com/wera-jobs/wera-admin/compare/wera-admin-v0.9.2...wera-admin-v0.9.3) (2026-12-28)
+
+
+### Bug Fixes
+
+* December 27 review ([bd637c1](https://github.com/wera-jobs/wera-admin/commit/bd637c1cfff023b2b4f60f83a8246a2e51ca42f7))
+* **traffic:** show dashes until the numbers arrive ([#132](https://github.com/wera-jobs/wera-admin/issues/132)) ([79f05a6](https://github.com/wera-jobs/wera-admin/commit/79f05a655e2cb68322610b15b227cfe40c3344c3))
+
 ## [0.9.2](https://github.com/wera-jobs/wera-admin/compare/wera-admin-v0.9.1...wera-admin-v0.9.2) (2026-12-24)
 
 
